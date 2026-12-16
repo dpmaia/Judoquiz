@@ -43,5 +43,6 @@ export function TextLink({children, back = false, ...props}: ComponentProps<type
 }
 
 export function studyAsset(path: string) {
+  if(path.startsWith('/api/illustrations/'))return import.meta.env.VITE_API_URL?.replace(/\/$/,'')+path;
   return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
 }

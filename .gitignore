@@ -3,3 +3,6 @@ dist/
 *.tsbuildinfo
 .vite/
 /Videos/
+.env
+.env.*
+!.env.example

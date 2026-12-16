@@ -3,7 +3,7 @@ import type {Media} from './domain';
 import {loadYouTubeApi, type YouTubePlayer} from './youtubeApi';
 import {Icon} from './ui';
 
-type Props = {media: Media; maskEnabled?: boolean};
+type Props = {media: Media; maskEnabled?: boolean; preloadOnly?: boolean};
 
 export default function VideoPlayer(props: Props) {
   return props.media.source === 'local' ? <LocalPlayer {...props}/> : <YouTubePlayerFrame {...props}/>;
@@ -37,13 +37,13 @@ function PlayerActions({playing, toggle, restart, error}: {
   </div>;
 }
 
-function LocalPlayer({media, maskEnabled = true}: Props) {
+function LocalPlayer({media, maskEnabled = true, preloadOnly = false}: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const shouldPlay = useRef(true);
   const [playing, setPlaying] = useState(true);
   const [prepared, setPrepared] = useState(false);
   const [error, setError] = useState(false);
-  const src = media.path && `${import.meta.env.BASE_URL}${media.path.replace(/^\/+/, '')}`;
+  const src = media.path && `${import.meta.env.BASE_URL}${media.path.replace(/^\/+/, '')}#t=${media.start}`;
 
   function play(element: HTMLVideoElement) {
     void element.play()?.catch(() => {
@@ -53,10 +53,14 @@ function LocalPlayer({media, maskEnabled = true}: Props) {
   }
 
   function seekStart(element: HTMLVideoElement) {
-    setPrepared(false);
     if (element.currentTime !== media.start) element.currentTime = media.start;
-    else if (element.readyState >= 2) setPrepared(true);
+    else if (element.readyState >= 2) reveal(element);
   }
+
+  useEffect(() => {
+    const element = video.current;
+    if (!preloadOnly && element && element.readyState >= 1 && element.paused && shouldPlay.current) play(element);
+  }, [preloadOnly]);
 
   useEffect(() => {
     const element = video.current;
@@ -101,17 +105,16 @@ function LocalPlayer({media, maskEnabled = true}: Props) {
     }
   }
 
-  return <div className="video-shell">
+  return <div className="video-shell" style={preloadOnly ? {display: 'none'} : undefined}>
     <div className="video-frame" onContextMenu={event => event.preventDefault()}>
-      <video ref={video} src={src} title={playerTitle} tabIndex={-1} playsInline muted
-        disablePictureInPicture disableRemotePlayback preload="auto"
+      <video ref={video} src={src} title={preloadOnly ? undefined : playerTitle} tabIndex={-1} playsInline muted
+        disablePictureInPicture disableRemotePlayback preload={preloadOnly ? 'metadata' : 'auto'}
         style={{visibility: prepared && !error ? 'visible' : 'hidden'}}
         onLoadedMetadata={event => {
           seekStart(event.currentTarget);
-          if (shouldPlay.current) play(event.currentTarget);
+          if (!preloadOnly && shouldPlay.current) play(event.currentTarget);
         }}
         onLoadedData={event => reveal(event.currentTarget)}
-        onSeeking={() => setPrepared(false)}
         onSeeked={event => reveal(event.currentTarget)}
         onTimeUpdate={event => {
           const element = event.currentTarget;
@@ -124,10 +127,10 @@ function LocalPlayer({media, maskEnabled = true}: Props) {
         }}
         onError={() => {setPrepared(false); setError(true)}}
       />
-      <NameMask media={media} maskEnabled={maskEnabled}/>
+      {prepared && <NameMask media={media} maskEnabled={maskEnabled}/>}
       {error && <Curtain error/>}
     </div>
-    <PlayerActions playing={playing} toggle={toggle} restart={restart} error={error}/>
+    {!preloadOnly && <PlayerActions playing={playing} toggle={toggle} restart={restart} error={error}/>}
   </div>;
 }
 
@@ -137,15 +140,13 @@ function YouTubePlayerFrame({media, maskEnabled = true}: Props) {
   const [loadError, setLoadError] = useState(false);
   const playingRef = useRef(true);
   const concealedRef = useRef(true);
-  const concealUntil = useRef(0);
   const iframe = useRef<HTMLIFrameElement>(null);
   const player = useRef<YouTubePlayer | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const seekStart = Math.max(0, media.start - 5);
+  const seekStart = media.start;
 
   function conceal() {
     concealedRef.current = true;
-    concealUntil.current = performance.now() + 4500;
     setConcealed(true);
   }
 
@@ -166,6 +167,19 @@ function YouTubePlayerFrame({media, maskEnabled = true}: Props) {
 
     void loadYouTubeApi().then(YT => {
       if (cancelled || !iframe.current) return;
+      function checkPlayback(target: YouTubePlayer) {
+        if (!playingRef.current || target.getPlayerState() !== YT.PlayerState.PLAYING) return;
+        const time = target.getCurrentTime();
+        const end = media.end ?? target.getDuration();
+        if (end > 0 && time >= end - 0.5) {
+          conceal();
+          target.seekTo(seekStart, true);
+          target.playVideo();
+        } else if (concealedRef.current && time >= seekStart) {
+          concealedRef.current = false;
+          setConcealed(false);
+        }
+      }
       player.current = new YT.Player(iframe.current, {
         events: {
           onReady: ({target}) => {
@@ -177,28 +191,21 @@ function YouTubePlayerFrame({media, maskEnabled = true}: Props) {
             element.tabIndex = -1;
             element.removeAttribute('allowfullscreen');
             target.mute();
-            conceal();
-            target.seekTo(seekStart, true);
-            if (playingRef.current) target.playVideo();
-            monitor = window.setInterval(() => {
-              if (target.getPlayerState() !== YT.PlayerState.PLAYING) return;
-              const time = target.getCurrentTime();
-              const end = media.end ?? target.getDuration();
-              if (end > 0 && time >= end - 0.5) {
-                conceal();
-                target.seekTo(seekStart, true);
-                target.playVideo();
-              } else if (concealedRef.current && time >= media.start && performance.now() >= concealUntil.current) {
-                concealedRef.current = false;
-                setConcealed(false);
-              }
-            }, 200);
+            if (playingRef.current) {
+              if (target.getCurrentTime() < seekStart) target.seekTo(seekStart, true);
+              target.playVideo();
+              checkPlayback(target);
+            } else target.pauseVideo();
+            monitor = window.setInterval(() => checkPlayback(target), 200);
           },
           onStateChange: ({target, data}) => {
-            if (cancelled || data !== YT.PlayerState.ENDED || !playingRef.current) return;
-            conceal();
-            target.seekTo(seekStart, true);
-            target.playVideo();
+            if (cancelled || !playingRef.current) return;
+            if (data === YT.PlayerState.PLAYING) checkPlayback(target);
+            if (data === YT.PlayerState.ENDED) {
+              conceal();
+              target.seekTo(seekStart, true);
+              target.playVideo();
+            }
           },
           onError: fail,
         },

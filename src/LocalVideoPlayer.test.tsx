@@ -16,9 +16,8 @@ it('exibe o trecho local assim que a busca termina, sem tela de preparação', (
   const video = screen.getByTitle('Demonstração da técnica') as HTMLVideoElement;
   expect(video.muted).toBe(true);
   expect(video.controls).toBe(false);
-  expect(video.src).toContain('/study-media/yhu1mfy2vJ4');
+  expect(video.src).toContain('/study-media/yhu1mfy2vJ4#t=5');
   expect(container.querySelector('iframe')).toBeNull();
-  expect(container.querySelector('.name-mask')).not.toBeNull();
   expect(video.style.visibility).toBe('hidden');
   expect(screen.queryByText('Preparando demonstração…')).toBeNull();
 
@@ -28,11 +27,13 @@ it('exibe o trecho local assim que a busca termina, sem tela de preparação', (
   expect(screen.queryByText('Preparando demonstração…')).toBeNull();
   fireEvent.seeked(video);
   expect(video.style.visibility).toBe('visible');
+  expect(container.querySelector('.name-mask')).not.toBeNull();
 
   video.currentTime = 70;
   fireEvent.timeUpdate(video);
   expect(video.currentTime).toBe(5);
-  expect(video.style.visibility).toBe('hidden');
+  fireEvent.seeking(video);
+  expect(video.style.visibility).toBe('visible');
   expect(screen.queryByText('Preparando demonstração…')).toBeNull();
 });
 
