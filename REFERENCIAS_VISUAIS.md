@@ -20,8 +20,8 @@ As 28 projeções restantes da playlist não integram esses cinco grupos segundo
 
 | Tema | Fonte | Trecho usado ou reservado | Uso no quiz |
 | --- | --- | --- | --- |
-| Ritsu-rei | `Visual Refs/Ritsu-Rei.jpg` | Imagem integral | Questão visual da faixa branca/cinza |
-| Za-rei | `Visual Refs/Za-rei.jpg` | Imagem integral | Questão visual da faixa branca/cinza |
+| Ritsu-rei | `public/visual-refs/ritsu-rei.jpg` | Imagem integral | Questão visual da faixa branca/cinza |
+| Za-rei | `public/visual-refs/za-rei.jpg` | Imagem integral | Questão visual da faixa branca/cinza |
 | Ushiro-ukemi | [Kodokan: Ukemi](https://www.youtube.com/watch?v=VoktcQAxEPg) | 00:28–00:55 | Questão visual da faixa branca/cinza |
 | Yoko-ukemi | Mesmo vídeo | 01:03–01:10 | Questão visual da faixa branca/cinza |
 | Outen-ukemi | Mesmo vídeo | 01:17–01:29 | Trecho catalogado; sem questão nas faixas iniciais |
@@ -46,4 +46,3 @@ Imagens adicionais só serão úteis se decidirmos avaliar um fundamento que dep
 2. Perguntar sobre o movimento mostrado ou um conhecimento que o candidato poderia explicar; não perguntar sobre a estrutura do regulamento ou quantidades exigidas por faixa.
 3. Conferir se o trecho não contém a resposta em título, legenda, áudio ou interface. O player do YouTube ainda pode expor dados fora do controle do aplicativo; vídeos próprios ou licenciados são preferíveis antes de qualquer distribuição.
 4. Não atribuir à FMJ nomes de técnicas ou variantes que ela não enumera. Identificar claramente quando a escolha de um exemplo é editorial.
-

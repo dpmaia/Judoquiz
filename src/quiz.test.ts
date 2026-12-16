@@ -1,7 +1,7 @@
 import {beforeEach,describe,expect,it} from 'vitest';
 import {grades,media,questions,requirements,techniques} from './content';
 import playlist from './playlist.json';
-import {eligible,loadResults,prepare,saveResult,score} from './quiz';
+import {categoryBreakdown,drawQuestions,eligible,loadResults,prepare,saveResult,score} from './quiz';
 import type {QuizConfig} from './domain';
 const config:QuizConfig={gradeId:'cinza',count:20,categories:[],cumulative:true,mode:'simulado'};
 describe('currículo e simulado',()=>{
@@ -21,6 +21,29 @@ describe('currículo e simulado',()=>{
   expect(deAshiHarai.start).toBeGreaterThan(5.4);
   expect(kataJujiJime.end).toBeLessThan(72);
   expect(deAshiHarai.mask?.bottom).toBe('0%');
+ });
+ it('sorteia antes de limitar e não altera as opções do catálogo',()=>{
+  const bank=questions.slice(0,3);
+  const original=structuredClone(bank);
+  const draws=[0,0,0,0,0];
+  const deck=drawQuestions(bank,1,()=>draws.shift()!);
+  const [a,b,c,d]=original[1].options;
+  expect(deck).toEqual([{...original[1],options:[b,c,d,a]}]);
+  expect(draws).toHaveLength(0);
+  expect(bank).toEqual(original);
+ });
+ it('prioriza o histórico, consulta o catálogo para lacunas e ignora IDs ausentes',()=>{
+  const [first,second]=questions;
+  const category=second.category==='rei'?'nage':'rei';
+  const result=score(config,[
+   {questionId:first.id,selected:'a',correct:true},
+   {questionId:second.id,selected:'b',correct:false},
+   {questionId:'ausente',selected:'c',correct:false}
+  ]);
+  result.deck=[{...first,category},first];
+  expect(categoryBreakdown(result)).toEqual([
+   {category,correct:1,total:1},{category:second.category,correct:0,total:1}
+  ]);
  });
  it('calcula acertos e erros',()=>{const result=score(config,[{questionId:'a',selected:'x',correct:true},{questionId:'b',selected:'y',correct:false}],'2026-10-10T00:00:00.000Z');expect(result.correct).toBe(1);expect(result.wrong).toBe(1)});
 });
