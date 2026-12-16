@@ -2,49 +2,79 @@
 
 Aplicação de preparação para exames de graduação de judô. A plataforma é independente e **não representa exame oficial da FMJ**. A pontuação indica apenas desempenho no quiz.
 
-## Iniciar
+## Iniciar com Neon
 
-Use Node.js 22.12+ e pnpm. A verificação de 16/12/2026 usou Node.js 26.13 e pnpm 11.25. Para trabalhar com as contas e turmas neste computador, siga [Neon isolado](#neon-isolado). Para rodar só o estudo local no PowerShell, sem definir `VITE_API_URL`, use
+**O Neon é o banco principal do Judô Quiz.** A API roda neste computador e acessa o PostgreSQL hospedado no Neon. Para desenvolver com contas, turmas e histórico, você só precisa de Node.js 22.12 ou superior, pnpm e acesso à branch de desenvolvimento. A instalação de [PostgreSQL local para testes](#postgresql-local-para-testes) é opcional.
+
+### Preparar o ambiente
+
+Na raiz do repositório, instale as dependências e confira a proteção dos arquivos de conexão. Os exemplos usam PowerShell. A verificação de 16/12/2026 usou Node.js 26.13 e pnpm 11.25.
 
 ```powershell
-Set-Location D:\Code\Judoquiz
 pnpm install --frozen-lockfile
+git check-ignore -v -- .env.v1-app .env.v1-migrate
+git ls-files -- .env.v1-app .env.v1-migrate
+```
+
+O primeiro comando Git deve mostrar os dois arquivos ignorados. O segundo deve retornar vazio. Se o ambiente já estiver configurado, siga para [iniciar a API e o frontend](#iniciar-a-api-e-o-frontend).
+
+No console do Neon, selecione o projeto `empty-tooth-37103592`, a branch de desenvolvimento `dev-judoquiz-v1-01a27c72` (`br-nameless-water-becqh7xf`) e o banco `judoquiz`. Salve cada URL de conexão em uma única linha no arquivo correspondente, sem nome de variável.
+
+| Arquivo na raiz | Papel no banco | Quando é necessário |
+| --- | --- | --- |
+| `.env.v1-app` | `judoquiz_app` | Verificar a conexão, iniciar a API e rodar testes de integração |
+| `.env.v1-migrate` | `judoquiz_migrator` | Aplicar migrações, promover o primeiro administrador e rodar testes de integração |
+
+Mantenha essas URLs fora do Git, dos comandos e do frontend. O modo Neon dispensa `.env.neon`, as senhas do PostgreSQL local e `pnpm db:bootstrap`. O [controle de destino](server/target.ts) exige conexão direta com TLS `verify-full` e confere a branch, o banco, o esquema `public`, o papel e a permissão de criação.
+
+### Iniciar a API e o frontend
+
+No primeiro terminal, verifique a conexão e inicie a API. A verificação deve identificar `judoquiz_app` no banco `judoquiz` com `schema_create` igual a `false`.
+
+```powershell
+pnpm check:neon
+```
+
+Se houver migrações pendentes, execute `pnpm db:neon` antes de iniciar a API. A branch de desenvolvimento já tem a migração 001 registrada. Se esse registro faltar, o migrador interrompe a operação. Confira o destino antes de prosseguir e nunca reaplique a 001 sobre dados existentes.
+
+```powershell
+$env:FRONTEND_ORIGIN='http://localhost:5173'
+pnpm api:neon
+```
+
+Mantenha a API aberta. No segundo terminal, na raiz do projeto, aponte o frontend para a API.
+
+```powershell
+$env:VITE_API_URL='http://127.0.0.1:3001'
+pnpm dev --strictPort
+```
+
+Abra [o Judô Quiz](http://localhost:5173). O endereço `127.0.0.1:3001` identifica a API em execução na máquina. Os dados das contas e turmas ficam no Neon.
+
+### Primeiro administrador de desenvolvimento
+
+Cadastre a conta pela interface. Se ainda não houver administrador na branch Neon, execute o comando abaixo, substituindo `SEU_USUARIO` pelo nome cadastrado.
+
+```powershell
+node --import tsx server/manage.ts promote SEU_USUARIO --neon-dev
+```
+
+Atualize a página da conta. As concessões seguintes exigem autorização de outro administrador no painel e justificativa.
+
+### Estudo sem API
+
+Para estudar sem contas nem banco de dados, abra um terminal separado no PowerShell 7.7 e execute os comandos abaixo. A variável vazia desativa a conexão com a API mesmo se houver um valor no arquivo `.env`.
+
+```powershell
+$env:VITE_API_URL=''
 pnpm dev
 ```
 
-Abra o endereço mostrado pelo Vite. Use `pnpm test` e `pnpm build` para verificar.
+Esse modo inclui as questões e respostas no navegador. O histórico fica no dispositivo.
 
-## API e PostgreSQL no Windows
+## API e contas
 
-O backend usa Node.js, TypeScript, Express e o driver `pg`. O PostgreSQL local deve estar disponível em `127.0.0.1:5432`, com banco `judoquiz`, schema `public` e login `judoquiz_app` com `CONNECT` e `USAGE`. O provisionamento usa `postgres` e as migrations são executadas pelo login dedicado `judoquiz_migrator`.
-
-Crie o `.env` uma única vez. Antes de inserir credenciais, confira que o primeiro comando Git mostra a regra de exclusão e que o segundo não lista o arquivo.
-
-```powershell
-git check-ignore -v -- .env .env.migrations
-git ls-files -- .env .env.migrations
-if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
-```
-
-Preencha `POSTGRES_ADMIN_PASSWORD` e `JUDOQUIZ_APP_PASSWORD` diretamente no `.env`. Use uma linha por senha e coloque o valor entre aspas simples, duplas ou crases quando houver espaços, `#` ou aspas no conteúdo. Escolha um delimitador ausente no valor, por exemplo `JUDOQUIZ_APP_PASSWORD='exemplo #@% com espaços'`. Informe os caracteres originais. O inicializador aplica a codificação da URL em memória.
-
-```powershell
-pnpm db:check
-pnpm db:bootstrap
-pnpm db:migrate
-pnpm api:local
-```
-
-`db:check` mostra a versão real do servidor, o usuário, o banco, o schema e o indicador `schema_create`. É seguro compartilhar esses campos, os códigos de erro dos comandos e o resumo dos testes. `db:bootstrap` gera a credencial do migrador em `.env.migrations` na primeira instalação. Mantenha esse arquivo local e acessível só para quem administra o banco. `db:migrate` registra e aplica os SQLs versionados em `server/migrations/`. Em um segundo terminal, rode `pnpm dev --strictPort` e acesse `http://localhost:5173`.
-
-Cadastre a conta desejada pela tela **Conta** e execute o comando local de promoção usando seu nome de usuário. A API consulta o papel atual no banco em cada requisição autenticada.
-
-```powershell
-pnpm db:promote SEU_USUARIO
-pnpm test:db
-```
-
-O teste de integração cria e remove contas temporárias e valida o comando de promoção. Quando já existe um administrador, valida a recusa de uma segunda promoção. Para trocar senhas de conexão sem deixá-las no histórico do terminal, abra o `psql` como administrador, execute `\password postgres` e `\password judoquiz_app` e depois atualize o `.env`.
+O backend usa Node.js, TypeScript, Express e o driver `pg`, com até cinco conexões por pool. A API consulta o papel atual da conta a cada requisição autenticada.
 
 ### Frontend e API hospedada
 
@@ -64,31 +94,6 @@ O teste de integração cria e remove contas temporárias e valida o comando de 
 
 Consulte a [matriz de cobertura](COBERTURA-V1.md) antes de publicar. A referência é o DOCX 1.2 de 15/12/2026. A V1 atende contas convencionais. Kids e cobrança continuam fora do produto.
 
-### Neon isolado
-
-Projeto `empty-tooth-37103592`, branch `dev-judoquiz-v1-01a27c72` (`br-nameless-water-becqh7xf`), banco `judoquiz`, schema `public`. A branch herdou a 001 com histórico e nenhuma conta ou tentativa. Não use bootstrap nem .env.neon. O arquivo `server/target.ts` fixa o endpoint, exige conexão direta com TLS verify-full e confere branch, banco, papel e permissão de criação antes do uso. Pool de até cinco conexões. Não reutilize estas credenciais em outro ambiente.
-
-Os arquivos locais ignorados `.env.v1-app` e `.env.v1-migrate` estão separados. Para reproduzir em outra máquina autorizada, salve em cada arquivo uma única linha com a conexão da branch de desenvolvimento para o papel correspondente, respectivamente judoquiz_app e judoquiz_migrator. Obtenha as conexões em canal privado pelo console Neon. Não as passe pela linha de comando. O cliente web recebe somente a origem pública. Use um único servidor de API por porta.
-
-```powershell
-git check-ignore .env.v1-app .env.v1-migrate
-pnpm check:neon
-pnpm db:neon
-pnpm db:neon
-pnpm test:neon
-$env:FRONTEND_ORIGIN='http://localhost:5173'
-pnpm api:neon
-```
-
-Em outro terminal, também para o modo PostgreSQL local com `pnpm api:local` na porta 3001, execute
-
-```powershell
-$env:VITE_API_URL='http://127.0.0.1:3001'
-pnpm dev --strictPort
-```
-
-Para provisionar o primeiro administrador de desenvolvimento, após cadastrar uma conta de teste, use `node --import tsx server/manage.ts promote SEU_USUARIO --neon-dev`. Atualize a página da conta após a promoção. O comando só funciona quando não há administrador. As concessões seguintes exigem autorização de outro administrador no painel e justificativa. O teste de integração usa uma conta sintética temporária com ID e nome próprios quando já existe administrador. No Neon, a ausência do registro da 001 interrompe a migração. Não execute a 001 novamente em banco populado.
-
 ### Percorrer os fluxos
 
 1. Abra [o frontend](http://localhost:5173) em perfis separados do navegador para cada participante. O primeiro administrador pode aprovar uma solicitação em **Administração**. A solicitação parte de **Minha conta** e pede nome completo, academia, graduação e justificativa. A aprovação preserva o acesso de aluno.
@@ -107,34 +112,72 @@ O migrador aplica os scripts e registra os nomes numa única transação com tra
 
 A API salva cada resposta antes de avançar. Na tela ativa o cliente envia presença a cada 30 s. Pausar registra a interrupção imediatamente. Depois de 90 s sem presença, considera-se interrompida a partir da última presença mais 90 s. No simulado oficial da faixa vigente, a primeira interrupção fixa o limite de 24 horas. O estudo livre não recebe esse limite. A API agenda o vencimento mais próximo e verifica pendências também ao iniciar. Se ficar desligada, regulariza ao voltar. Uma nova entrega vencida só usa respostas já salvas. Saldo e resultado usam a mesma transação com bloqueio por conta. A atividade de turma usa o menor prazo entre duração e término. Pausar uma atividade permite sair com o relógio correndo. Saída, remoção e encerramento concluem as abertas com respostas registradas. A exclusão de turma mantém as versões nas tentativas dos alunos.
 
-### Verificações e configuração pendente
+## Verificações e testes
+
+### Sem banco de dados
 
 ```powershell
 pnpm test
 pnpm build
 pnpm build:pages
+pnpm test:connected
+```
+
+O teste `test:connected` compila em memória os modos normal e Pages com API e verifica se os módulos de questões e as explicações ficaram fora do pacote do navegador.
+
+### Integração com Neon
+
+Para testar a API no banco principal de desenvolvimento, configure os dois arquivos de conexão do Neon e execute `pnpm test:neon`. O teste cria e remove contas sintéticas, verifica a promoção administrativa e deixa eventos de auditoria sem vínculo pessoal. Use somente a branch de desenvolvimento indicada acima.
+
+### PostgreSQL local para testes
+
+Use esta alternativa para testar a API sem gravar no Neon. Os roteiros `test:upgrade` e `test:browser` exigem essa instalação local. Quem usa apenas a aplicação com Neon pode pular esta seção.
+
+Prepare uma instância de testes em `127.0.0.1:5432`, com banco `judoquiz`, esquema `public` e login `judoquiz_app` com `CONNECT` no banco e `USAGE` no esquema. O administrador local é `postgres`. O migrador usa o login dedicado `judoquiz_migrator`.
+
+```powershell
+git check-ignore -v -- .env .env.migrations
+git ls-files -- .env .env.migrations
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
+```
+
+Confira que o Git ignora os dois arquivos e que nenhum deles está versionado. Preencha `POSTGRES_ADMIN_PASSWORD` e `JUDOQUIZ_APP_PASSWORD` diretamente no `.env` com as senhas locais. Use aspas se a senha contiver espaços ou `#`. O inicializador codifica os caracteres da URL em memória.
+
+```powershell
+pnpm db:check
+pnpm db:bootstrap
+pnpm db:migrate
 pnpm test:db
 pnpm test:upgrade
-pnpm test:neon
-pnpm test:connected
+```
+
+Na primeira instalação, `db:bootstrap` cria a credencial do migrador em `.env.migrations`. Restrinja o acesso a esse arquivo. O comando `db:migrate` aplica as migrações locais. O teste `test:db` executa a integração na instância de testes. O teste `test:upgrade` usa o administrador local em dois esquemas temporários e desfaz as alterações ao terminar.
+
+Para testes manuais, use `pnpm api:local` em vez de `pnpm api:neon` e inicie o frontend como no [fluxo principal](#iniciar-a-api-e-o-frontend). Use uma única API por porta. Para promover a primeira conta de teste nessa instância, use `pnpm db:promote SEU_USUARIO`.
+
+Para trocar as senhas locais sem registrá-las no histórico do terminal, abra o `psql` como administrador, execute `\password postgres` e `\password judoquiz_app` e atualize o `.env`.
+
+#### Testes no Chrome
+
+O roteiro de navegador usa contas sintéticas no PostgreSQL local, Vite na porta 5179 e uma API de teste em porta aleatória. Se o Playwright estiver instalado fora do projeto, ajuste `PLAYWRIGHT_MODULE` para o caminho do módulo disponível na sua máquina. O exemplo abaixo usa o cache da máquina de desenvolvimento.
+
+```powershell
 $env:PLAYWRIGHT_MODULE="$HOME/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright"
 pnpm test:browser
 pnpm test:offline
 ```
 
-O último caminho indica o cache já instalado neste computador. Em outra máquina aponte para o módulo Playwright disponível. O roteiro usa Chrome, Vite na porta 5179 e porta aleatória de API local. Usa contas sintéticas no PostgreSQL local e salva capturas em `output/playwright/v1`. O ensaio de upgrade usa o administrador local em dois esquemas temporários com rollback. Os testes de API limpam suas contas e deixam eventos de auditoria sem vínculo pessoal.
+O roteiro lê [as dimensões do Figma](test/figma-v1.json), confere 202 pares e percorre uma seleção de telas. Gera capturas e o índice local em `output/playwright/v1/index.html` a partir da [matriz de cobertura](COBERTURA-V1.md). Para reconstruir só o índice, use `node test/visual-index.mjs`.
 
-O teste `test:connected` compila em memória os modos normal e Pages com API. Verifica a ausência dos módulos do banco e das explicações. O roteiro de navegador lê [as dimensões do Figma](test/figma-v1.json), confere 202 pares e percorre uma seleção de telas com verificação da área útil e das ações. A etapa final atualiza o [índice de capturas](output/playwright/v1/index.html) a partir da [matriz de cobertura](COBERTURA-V1.md). Para reconstruir só o índice, use `node test/visual-index.mjs`.
+Execute `pnpm test:offline` depois de gerar o índice. O teste compila uma cópia temporária sem API, bloqueia requisições externas da página de estudo e verifica navegação por hash, correção, revisão, recarga e o índice visual. Para gerar a versão independente em `dist`, use `pnpm build:pages` no terminal configurado para [estudo sem API](#estudo-sem-api).
 
-Para testar a versão independente mesmo quando há uma origem de API definida no ambiente, use `pnpm test:offline` depois do teste de navegador. O comando monta uma cópia temporária no cache local, desativa a API no processo de compilação e bloqueia requisições externas da página de estudo. Verifica a rota por hash, correção, revisão e recarga. Para construir a versão independente em `dist`, defina `$env:VITE_API_URL=''` em um novo terminal PowerShell 7.7 e execute `pnpm build:pages`. Feche esse terminal ao terminar. A versão independente leva o banco local no pacote.
-
-### Recuperação de senha
+## Recuperação de senha
 
 `server/delivery.ts` implementa a [API de envio do Resend](https://resend.com/docs/api-reference/emails/send-email). É opcional. Use um endereço de domínio verificado em `JUDOQUIZ_EMAIL_FROM` e uma chave com permissão de envio em `JUDOQUIZ_RESEND_KEY`. Injete ambas exclusivamente no ambiente do processo da API antes de iniciá-la. O script de desenvolvimento não carrega essas duas configurações automaticamente de um arquivo. Não use o prefixo do Vite. Não inclua os valores em comandos, logs, commits ou capturas.
 
 Sem configuração, a recuperação responde 503. Uma configuração incompleta impede a inicialização. Um pedido válido gera código de uso único por 30 minutos. O banco guarda o resumo criptográfico. O código é invalidado se o envio falhar. A resposta é genérica para não confirmar se uma conta existe. O teste do transporte usa HTTP em loopback. A integração com PostgreSQL verifica uso único. Nenhuma mensagem externa foi enviada. A confirmação de entrega em caixa postal depende de credenciais, remetente e destinatário autorizados.
 
-### Gestão, mídia e relatórios
+## Gestão, mídia e relatórios
 
 - Acesse `/gestao` para usuários, pedidos docentes, banco, programa e auditoria. Em **Banco oficial**, selecione uma questão ou crie uma nova. Escolha a demonstração, confira a prévia, informe referência, autoria e licença e marque a autorização. Um vídeo pode ter o trecho reduzido dentro dos limites cadastrados. Mídias sem autorização podem ficar em rascunho. A API valida as condições de publicação mesmo sem o formulário. O trecho e os dados editoriais integram a versão em JSON. As versões anteriores permanecem nas tentativas.
 - Em **Banco oficial → Arquivos e fontes**, filtre por tipo ou nome. A tela mostra o arquivo, a fonte, as questões publicadas, arquivadas e em rascunho que usam a demonstração. A edição é por questão. Não faz upload nem publica arquivos. Para cadastrar novas fontes locais, use as instruções de conteúdo e vídeos abaixo. A permissão de uso na plataforma não implica permissão para redistribuição.
