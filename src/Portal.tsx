@@ -3,8 +3,8 @@ import {OfficialBank,MediaLibrary} from './OfficialBank';
 import {confirmAction} from './confirmation';
 import {useEffect,useState,type FormEvent,type ReactNode} from 'react';
 import {Link,Navigate,useNavigate,useParams} from 'react-router-dom';
-import {api,useAccount} from './accountApi';
-import {grades} from './content';
+import {accountsEnabled,api,useAccount} from './accountApi';
+import {grades,questions} from './content';
 import {type Attempt} from './domain';
 import {progression,virtualGrades} from './progression';
 
@@ -17,19 +17,38 @@ export function Landing(){
   const {account}=useAccount();
   if(account)return <StudentHome/>;
   return <section className="wrap page portal"><div className="columns welcome"><div>
-    <small>JUDOQUIZ　 /　 ESTUDO DE JUDÔ</small><h1>Prepare-se para a próxima faixa</h1>
+    <small>JUDOQUIZ　 /　 ESTUDO DE JUDÔ</small><h1 tabIndex={-1}>Prepare-se para a próxima faixa</h1>
     <p>Estude teoria e reconheça técnicas de judô em questões com imagens e vídeos.</p>
-    <div className="actions"><Link className="button" to="/conta?criar=1">Criar conta</Link>
-    <Link className="button secondary" to="/conta">Entrar</Link>
-    <Link to="/como-funciona">Como funciona</Link></div>
-  </div>{art}</div><div className="columns"><div><h2>Comece por aqui</h2><Link to="/treino">Treino livre →</Link></div>
-  <div><h2>{grades.length} faixas</h2><p>Estude com questões do programa da FMJ. A graduação presencial depende do seu professor.</p></div></div></section>
+    <div className="actions">
+      {accountsEnabled ? <>
+        <Link className="button" to="/conta?criar=1">Criar conta</Link>
+        <Link className="button secondary" to="/conta">Entrar</Link>
+      </> : <>
+        <Link className="button" to="/faixas">Escolher faixa</Link>
+        <Link className="button secondary" to="/treino">Treino livre</Link>
+      </>}
+      <Link to="/como-funciona">Como funciona</Link>
+    </div>
+  </div>{art}</div>
+  <div className="columns">
+    <div><h2>Comece por aqui</h2>
+      {accountsEnabled ? <Link to="/treino">Treino livre →</Link> : <Link to="/requisitos">Requisitos por faixa →</Link>}
+    </div>
+    <div><h2>{grades.length} faixas{!accountsEnabled&&' · '+questions.length+' questões'}</h2>
+      <p>Estude com questões do programa da FMJ. A graduação presencial depende do seu professor.</p>
+    </div>
+  </div></section>
 }
 export function About(){
-  return <FlowPage guest back="/" section="JUDOQUIZ　 /　 ESTUDO DE JUDÔ" title="Como funciona" aside={<><h2>Graduação presencial</h2><p>A faixa virtual mostra seu desempenho no JudoQuiz. A graduação no dojô depende do seu professor.</p></>}>
-    <RowLink title="Treino livre" hint="Escolha os temas e pratique sem alterar o saldo." to="/treino"/>
-    <RowLink title="Simulado oficial" hint="Na sua faixa virtual, acertos somam 10 e erros descontam 15 pontos." to="/faixas"/>
-    <RowLink title="Atividades de turma" hint="Entre na sua conta para responder às atividades do professor." to="/turmas"/>
+  return <FlowPage guest back="/" section="JUDOQUIZ　 /　 ESTUDO DE JUDÔ" title="Como funciona"
+    aside={accountsEnabled
+      ? <><h2>Graduação presencial</h2><p>A faixa virtual mostra seu desempenho no JudoQuiz. A graduação no dojô depende do seu professor.</p></>
+      : <><h2>Estudo como visitante</h2><p>Ao terminar a rodada, você pode revisar as respostas. Os resultados ficam salvos apenas neste navegador.</p></>}>
+    <RowLink title="Treino livre" hint="Escolha os temas e veja a correção após cada resposta." to="/treino"/>
+    {accountsEnabled ? <>
+      <RowLink title="Simulado oficial" hint="Na sua faixa virtual, acertos somam 10 e erros descontam 15 pontos." to="/faixas"/>
+      <RowLink title="Atividades de turma" hint="Entre na sua conta para responder às atividades do professor." to="/turmas"/>
+    </> : <RowLink title="Simulado por faixa" hint="Escolha uma faixa e pratique com questões do programa da FMJ." to="/faixas"/>}
     <RowLink title="Requisitos por faixa" hint="Confira o programa da FMJ." to="/requisitos"/>
   </FlowPage>
 }

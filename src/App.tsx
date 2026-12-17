@@ -18,10 +18,10 @@ import {TeacherPage} from './TeacherPages';
 import VideoPlayer from './VideoPlayer';
 
 const categories = Object.keys(categoryNames) as Category[];
+const studyGrades = accountsEnabled ? virtualGrades : grades;
 const modeName = {simulado: 'Simulado', treino: 'Treino livre'};
 const sessionPath = (config: QuizConfig) => config.mode === 'treino' ? '/treino' : '/simulado/' + config.gradeId;
 const plural = (count: number, one: string, many: string) => count + ' ' + (count === 1 ? one : many);
-const preview = questions.find(question => question.id === 'bc-rei-1')!;
 
 function Layout({children}: {children: ReactNode}) {
   const {pathname, search, state} = useLocation();
@@ -88,85 +88,27 @@ function Layout({children}: {children: ReactNode}) {
   </>;
 }
 
-function Home() {
-  return <>
-    <section className="hero">
-      <div className="wrap hero-inner">
-        <div className="hero-layout">
-          <div className="hero-copy">
-            <h1 tabIndex={-1}>Estude para a sua faixa de judô</h1>
-            <p>Pratique teoria e reconhecimento de técnicas. Veja onde você errou e o que revisar.</p>
-            <p className="hero-facts">{grades.length} faixas / {questions.length} questões</p>
-            <div className="actions">
-              <ActionLink to="/faixas" className="highlight">Escolher faixa</ActionLink>
-              <ActionLink to="/treino" className="secondary hero-train">Abrir treino livre</ActionLink>
-            </div>
-          </div>
-          <div className="quiz-preview">
-            <div className="preview-top"><GradeMark grade={grades[0]}/><span className="badge">Prévia</span></div>
-            <div className="preview-body">
-              <p>{preview.prompt}</p>
-              <div className="preview-media"><img src={studyAsset(preview.imagePath!)} alt="Sequência ilustrada de uma saudação do judô" width={222} height={188}/></div>
-              <div className="preview-options"><span>A · {preview.options[1]}</span><span>B · {preview.options[0]}</span></div>
-            </div>
-          </div>
-        </div>
-        <div className="hero-links">
-          <div className="hero-mobile-train"><TextLink to="/treino">Abrir treino livre</TextLink></div>
-          <TextLink to="/requisitos">Consultar requisitos</TextLink>
-          <span>Da branca/cinza à marrom</span>
-        </div>
-      </div>
-    </section>
-    <section className="wrap graduation-preview">
-      <div className="section-head"><h2>Graduações</h2><TextLink to="/faixas">Ver todas as faixas</TextLink></div>
-      <ul>{grades.map(grade => <li key={grade.id}>
-        <Link to={'/simulado/' + grade.id}><Belt colors={grade.colors}/><span>{grade.name}</span></Link>
-      </li>)}</ul>
-    </section>
-  </>;
-}
-
 function PageIntro({title, children}: {title: string; children?: ReactNode}) {
   return <div className="page-intro"><h1 tabIndex={-1}>{title}</h1>{children && <p>{children}</p>}</div>;
 }
 
 function GradeDirectory({catalog=false}:{catalog?:boolean}){
   const {account}=useAccount();
-  return <FlowPage guest section={catalog?'ALUNO　 /　 ESTUDO E CONTA':'ALUNO　 /　 ESTUDO'} back="/"
+  return <FlowPage guest section={catalog&&accountsEnabled?'ALUNO　 /　 ESTUDO E CONTA':'ALUNO　 /　 ESTUDO'} back="/"
     title={catalog?'Requisitos por faixa':'Escolha a faixa'}
-    subtitle={catalog?'Selecione a graduação que pretende estudar.':'Só o simulado oficial da sua faixa virtual altera o saldo.'}
-    aside={<><h2>Programa da FMJ</h2><p>A branca usa o conteúdo inicial da branca/cinza. As graduações incluem os requisitos das faixas anteriores.</p>
+    subtitle={catalog?'Selecione a graduação que pretende estudar.':account?'Só o simulado oficial da sua faixa virtual altera o saldo.':'Escolha a graduação para montar seu simulado.'}
+    aside={<><h2>Programa da FMJ</h2><p>{accountsEnabled&&'A branca usa o conteúdo inicial da branca/cinza. '}As graduações incluem os requisitos das faixas anteriores.</p>
       <RowLink to={catalog?'/faixas':'/requisitos'} title={catalog?'Simulado por faixa':'Requisitos por faixa'}/>
       <RowLink title="Treino livre" to="/treino" hint="Estudar por tema, sem pontos"/>
     </>}>
     <nav className="belt-directory" aria-label="Graduações">
-      {virtualGrades.map(g=><Link key={g.id} aria-current={account?.gradeId===g.id?'true':undefined}
+      {studyGrades.map(g=><Link key={g.id} aria-current={account?.gradeId===g.id?'true':undefined}
         to={catalog?'/requisitos?faixa='+g.id:'/simulado/'+g.id}>
         <GradeMark grade={g}/><small>{g.id===whiteBelt.id?'Virtual':g.kyu+'º Kyû'}　→</small>
       </Link>)}
     </nav>
   </FlowPage>
 }
-function GradeSelection() {
-  const {account} = useAccount();
-  if(accountsEnabled)return <GradeDirectory/>;
-  return <section className="wrap page">
-    <PageIntro title="Escolha a faixa">A graduação escolhida orienta as questões do simulado.</PageIntro>
-    <div className="section-head"><span className="data-label">Do 11º ao 1º Kyû</span><TextLink to="/requisitos">Consultar requisitos</TextLink></div>
-    {account && <div className="actions account-grade"><Link className="button secondary" to="/treino">Treino livre</Link>
-      <ActionLink to={'/simulado/' + whiteBelt.id}>Simulado da faixa Branca</ActionLink>
-    </div>}
-    <ul className="grade-grid">{grades.map(grade => <li key={grade.id}>
-      <Link to={'/simulado/' + grade.id}>
-        <Belt colors={grade.colors}/>
-        <span><strong>{grade.name}</strong><small>{grade.kyu}º Kyû</small></span>
-        <Icon name="arrow"/>
-      </Link>
-    </li>)}</ul>
-  </section>;
-}
-
 function GradeSelect({grade, onChange, id}: {grade: Grade; onChange: (id: string) => void; id: string}) {
   return <div className="grade-select">
     <Belt colors={grade.colors}/>
@@ -179,55 +121,25 @@ function GradeSelect({grade, onChange, id}: {grade: Grade; onChange: (id: string
 }
 
 function Catalog() {
-  const [params, setParams] = useSearchParams();
-  const grade = grades.find(item => item.id === params.get('faixa')) ?? grades[0];
+  const [params] = useSearchParams();
   const gradeLink = (id: string) => '/requisitos?faixa=' + id;
-  if(accountsEnabled){
-    const current=virtualGrades.find(item=>item.id===params.get('faixa'));
-    if(!current)return <GradeDirectory catalog/>;
-    const earlier=params.has('anteriores')&&grade.order>0;
-    return <FlowPage guest section="ALUNO　 /　 ESTUDO E CONTA"
-      back={earlier?gradeLink(grade.id):'/requisitos'} title={earlier?'Requisitos anteriores':current.name}
-      subtitle={current.id===whiteBelt.id?'Faixa virtual · Conteúdo inicial da branca/cinza':earlier?'Programa cumulativo até '+grades[grade.order-1].name:grade.kyu+'º Kyû · FMJ, art. 8º, p. '+grade.page+' · Programa curricular'}
-      aside={<><h2>Conteúdo da graduação</h2><p>A lista segue o programa da FMJ. As técnicas complementares ficam no treino livre e não entram no simulado oficial.</p>
-        <Link to="/requisitos">Ver todas as faixas →</Link></>}>
-      {earlier?grades.slice(0,grade.order).map(g=><section key={g.id}>
-        <h2><GradeMark grade={g}/></h2><RequirementList grade={g}/>
-      </section>):<RequirementList grade={grade}/>}
-      {earlier?<Link className="button" to={gradeLink(grade.id)}>Voltar à {grade.name}</Link>:<>
-        <Link className="button" to={'/simulado/'+current.id}>Estudar esta faixa</Link>
-        {grade.order>0&&<RowLink title="Requisitos anteriores" hint="O programa é cumulativo." to={gradeLink(grade.id)+'&anteriores=1'}/>}
-      </>}
-    </FlowPage>
-  }
-  return <section className="wrap page">
-    <PageIntro title="Requisitos por faixa">Consulte o programa de graduação descrito no art. 8º do regulamento da FMJ.</PageIntro>
-    <div className="catalog-layout">
-      <div className="catalog-select">
-        <label className="field-title" htmlFor="catalog-grade">Faixa consultada</label>
-        <GradeSelect grade={grade} id="catalog-grade" onChange={id => setParams({faixa: id})}/>
-      </div>
-      <nav className="catalog-nav" aria-label="Faixa consultada">
-        <h2>Faixa consultada</h2>
-        {grades.map(item => <Link to={gradeLink(item.id)} key={item.id} aria-current={item.id === grade.id ? 'page' : undefined}>
-          <GradeMark grade={item}/><small>{item.kyu}º Kyû</small>
-        </Link>)}
-      </nav>
-      <div className="catalog-detail">
-        <h2>{grade.name}</h2>
-        <p className="muted">{grade.kyu}º Kyû · FMJ, art. 8º, p. {grade.page}</p>
-        <RequirementList grade={grade}/>
-        <p className="hint">O programa é cumulativo e inclui as faixas anteriores, quando houver.</p>
-        {grade.order > 0 && <details className="earlier-requirements">
-          <summary>Consultar requisitos das faixas anteriores</summary>
-          {grades.slice(0, grade.order).map(earlier => <section key={earlier.id}>
-            <h3><GradeMark grade={earlier}/></h3><RequirementList grade={earlier}/>
-          </section>)}
-        </details>}
-        <ActionLink to={'/simulado/' + grade.id}>Configurar simulado</ActionLink>
-      </div>
-    </div>
-  </section>;
+  const current=studyGrades.find(item=>item.id===params.get('faixa'));
+  if(!current)return <GradeDirectory catalog/>;
+  const grade=current.id===whiteBelt.id?grades[0]:current;
+  const earlier=params.has('anteriores')&&grade.order>0;
+  return <FlowPage guest section={accountsEnabled?'ALUNO　 /　 ESTUDO E CONTA':'ALUNO　 /　 ESTUDO'}
+    back={earlier?gradeLink(grade.id):'/requisitos'} title={earlier?'Requisitos anteriores':current.name}
+    subtitle={current.id===whiteBelt.id?'Faixa virtual · Conteúdo inicial da branca/cinza':earlier?'Programa cumulativo até '+grades[grade.order-1].name:grade.kyu+'º Kyû · FMJ, art. 8º, p. '+grade.page+' · Programa curricular'}
+    aside={<><h2>Conteúdo da graduação</h2><p>A lista segue o programa da FMJ. As técnicas complementares ficam no treino livre e não entram no simulado oficial.</p>
+      <Link to="/requisitos">Ver todas as faixas →</Link></>}>
+    {earlier?grades.slice(0,grade.order).map(g=><section key={g.id}>
+      <h2><GradeMark grade={g}/></h2><RequirementList grade={g}/>
+    </section>):<RequirementList grade={grade}/>}
+    {earlier?<Link className="button" to={gradeLink(grade.id)}>Voltar à {grade.name}</Link>:<>
+      <Link className="button" to={'/simulado/'+current.id}>Estudar esta faixa</Link>
+      {grade.order>0&&<RowLink title="Requisitos anteriores" hint="O programa é cumulativo." to={gradeLink(grade.id)+'&anteriores=1'}/>}
+    </>}
+  </FlowPage>
 }
 
 function RequirementList({grade}: {grade: Grade}) {
@@ -560,8 +472,8 @@ function Quiz({attempt}:{attempt?:Attempt}) {
 }
 
 function Missing({title}: {title: string}) {
-  if(accountsEnabled&&title==='Página não encontrada')return <FlowPage guest back="/" section="ALUNO　 /　 SUPORTE"
-    title={title} subtitle="O endereço não existe ou mudou." aside={<><h2>Convites</h2><p>Se recebeu um link de turma, peça ao professor que confirme o código.</p></>}>
+  if(title==='Página não encontrada')return <FlowPage guest back="/" section="ALUNO　 /　 SUPORTE"
+    title={title} subtitle="O endereço não existe ou mudou." aside={accountsEnabled?<><h2>Convites</h2><p>Se recebeu um link de turma, peça ao professor que confirme o código.</p></>:<RowLink to="/faixas" title="Escolher faixa"/>}>
     <div className="result-band"><strong>Erro 404</strong>Confira o link que você recebeu.</div>
     <Link className="button" to="/">Ir para o início</Link>
   </FlowPage>
@@ -714,27 +626,30 @@ function SimulationConfig() {
 export default function App() {
   const location=useLocation();
   return <AccountProvider><Layout><Routes>
-    <Route path="/" element={accountsEnabled?<Landing/>:<Home/>}/>
+    <Route path="/" element={<Landing/>}/>
     <Route path="/como-funciona" element={<About/>}/>
-    <Route path="/faixa-virtual" element={<LevelPage/>}/>
-    <Route path="/minha-faixa" element={<MyLevel/>}/>
-    <Route path="/professor" element={<TeacherPage mode="home"/>}/>
-    <Route path="/professor/simulados" element={<TeacherPage mode="activities"/>}/>
-    <Route path="/professor/entregas" element={<TeacherPage mode="results"/>}/>
-    <Route path="/professor/:groupId/permissoes/:personId" element={<TeacherPage mode="rights"/>}/>
-    <Route path="/professor/:groupId/previa/:activityId" element={<TeacherPage mode="preview"/>}/>
-    <Route path="/turmas" element={<ClassPage/>}/>
-    <Route path="/gestao/:area?" element={<Management key={location.pathname}/>}/>
-    <Route path="/recuperar" element={<Access/>}/>
-    <Route path="/faixas" element={<GradeSelection/>}/>
+    {accountsEnabled&&<>
+      <Route path="/faixa-virtual" element={<LevelPage/>}/>
+      <Route path="/minha-faixa" element={<MyLevel/>}/>
+      <Route path="/professor" element={<TeacherPage mode="home"/>}/>
+      <Route path="/professor/simulados" element={<TeacherPage mode="activities"/>}/>
+      <Route path="/professor/entregas" element={<TeacherPage mode="results"/>}/>
+      <Route path="/professor/:groupId/permissoes/:personId" element={<TeacherPage mode="rights"/>}/>
+      <Route path="/professor/:groupId/previa/:activityId" element={<TeacherPage mode="preview"/>}/>
+      <Route path="/turmas" element={<ClassPage/>}/>
+      <Route path="/gestao/:area?" element={<Management key={location.pathname}/>}/>
+      <Route path="/recuperar" element={<Access/>}/>
+      <Route path="/conta" element={<AccountPage/>}/>
+      <Route path="/historico" element={<AccountListPage key="history"/>}/>
+      <Route path="/admin" element={<AccountListPage key="admin" admin/>}/>
+      <Route path="/quiz/:id" element={<SavedQuiz/>}/>
+    </>}
+    <Route path="/faixas" element={<GradeDirectory/>}/>
     <Route path="/requisitos" element={<Catalog/>}/>
     <Route path="/simulado/:gradeId" element={<SimulationConfig/>}/>
     <Route path="/treino" element={<ConfigPage training/>}/>
-    <Route path="/quiz" element={<Quiz/>}/><Route path="/quiz/:id" element={<SavedQuiz/>}/>
+    <Route path="/quiz" element={<Quiz/>}/>
     <Route path="/resultado/:id" element={<ResultPage/>}/>
-    <Route path="/conta" element={<AccountPage/>}/>
-    <Route path="/historico" element={<AccountListPage key="history"/>}/>
-    <Route path="/admin" element={<AccountListPage key="admin" admin/>}/>
     <Route path="/resultados" element={<Navigate to="/faixas" replace/>}/>
     <Route path="*" element={<Missing title="Página não encontrada"/>}/>
   </Routes></Layout></AccountProvider>;
