@@ -32,7 +32,7 @@ Ambiente inicial com 25 testes, compilação normal, Pages e integração local 
 |Verificação|Resultado observado|
 |---|---|
 |U · `pnpm test`|45 testes em 9 arquivos do Vitest.|
-|`pnpm test:offline`|Pages sem API em localhost, com requisições externas da aplicação bloqueadas. Rota por hash, escolha de tema, correção, revisão e recarga verificadas no Chrome. Também confere a abertura de um par no índice visual.|
+|`pnpm test:offline`|Pages sem API em localhost, com requisições externas da aplicação bloqueadas. Confere a entrada da V1 em quatro larguras, requisitos anteriores, início de simulado, treino por tema, correção, revisão e recarga no Chrome. Também confere a abertura de um par no índice visual.|
 |`pnpm build` e `pnpm build:pages`|TypeScript e Vite nos dois modos. Pages mantém base /Judoquiz/ e navegação por hash.|
 |`pnpm test:connected`|Normal e Pages com API. Verifica ausência dos módulos de respostas e das 242 explicações nos arquivos JavaScript.|
 |`pnpm test:upgrade`|PostgreSQL local. Instalação vazia e atualização de 001 populada com dados sintéticos em esquemas temporários com rollback.|

@@ -4,7 +4,7 @@ O [arquivo de design](https://www.figma.com/design/uzoPfrdZhYBb3rIKqnMupJ) reún
 
 ## Identidade
 
-A entrada conectada exibe uma ilustração de judô. A versão offline apresenta uma prévia de questão. As telas usam Inter para o texto e Lora nos títulos. IBM Plex Mono aparece nos rótulos de dados, no progresso e nas letras das alternativas.
+A página inicial da V1 exibe a mesma ilustração de judô com ou sem API. Para visitantes, as ações principais são **Criar conta** e **Entrar** no modo conectado e **Escolher faixa** e **Treino livre** no modo offline. As telas usam Inter para o texto e Lora nos títulos. IBM Plex Mono aparece nos rótulos de dados, no progresso e nas letras das alternativas.
 
 | Uso | Cor |
 | --- | --- |

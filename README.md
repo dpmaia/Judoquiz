@@ -70,7 +70,7 @@ $env:VITE_API_URL=''
 pnpm dev
 ```
 
-Esse modo inclui as questões e respostas no navegador. O histórico fica no dispositivo.
+A interface da V1 é a mesma nos dois modos. Sem API, a página inicial oferece **Escolher faixa** e **Treino livre**. Visitantes podem consultar os requisitos das 11 faixas, fazer simulados e revisar as respostas. As questões e os gabaritos vêm no pacote e os resultados ficam no navegador. Contas, turmas e pontuação virtual exigem a API.
 
 ## API e contas
 
@@ -184,6 +184,8 @@ Sem configuração, a recuperação responde 503. Uma configuração incompleta 
 - Em `/professor/entregas`, selecione atividade e aluno. A lista mostra pendentes, aproveitamento abaixo da meta, nota considerada, duração e comentários. As respostas detalhadas exigem permissão específica. A conclusão usa os destinatários atuais. A média docente de uma atividade usa uma nota por aluno que entregou, conforme a regra configurada no simulado. Notas zero participam. Ausências ficam fora. Os dados de ex-alunos continuam consultáveis na atividade. Não há comparação anônima entre alunos ou estatística de erros por questão.
 
 ## Preparar publicação no GitHub Pages
+
+O Pages exibe a V1 mesmo quando a variável de Actions `VITE_API_URL` está vazia. Nesse caso, publica o [modo visitante sem API](#estudo-sem-api). Para habilitar contas e turmas, configure a origem HTTPS da API e execute o fluxo de publicação novamente.
 
 O projeto está configurado para o repositório `dpmaia/Judoquiz`, cujo endereço será `https://dpmaia.github.io/Judoquiz/`. A compilação de publicação usa `/Judoquiz/` como caminho base, mantém a navegação por `#` para que as páginas internas funcionem no Pages e ajusta os caminhos das imagens locais. O desenvolvimento local continua usando os endereços normais.
 
