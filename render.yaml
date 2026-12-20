@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: judoquiz-api
+    runtime: node
+    plan: free
+    region: ohio
+    branch: main
+    buildCommand: npx --yes pnpm@11.25.0 install --frozen-lockfile
+    startCommand: node --import tsx server/start.ts --neon-production
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: FRONTEND_ORIGIN
+        value: https://dpmaia.github.io
+      - key: NEON_PRODUCTION_BRANCH_ID
+        value: br-green-voice-bn02hl7s
+      - key: DATABASE_URL
+        sync: false

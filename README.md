@@ -78,7 +78,21 @@ O backend usa Node.js, TypeScript, Express e o driver `pg`, com até cinco conex
 
 ### Frontend e API hospedada
 
-`VITE_API_URL` recebe somente a origem pública da API, sem `/api`. Configure essa variável antes do build e use `FRONTEND_ORIGIN` na API com a origem exata do frontend. Para o Pages, defina a variável de Actions `VITE_API_URL` com uma URL HTTPS e use `FRONTEND_ORIGIN=https://dpmaia.github.io` no servidor. Sem `VITE_API_URL`, a compilação estática mantém o estudo local. O iniciador genérico `pnpm api` aceita `DATABASE_URL` somente no processo do servidor e recusa branches Neon. Para a branch de desenvolvimento use `pnpm api:neon`. A futura hospedagem da API exige definir e autorizar o destino Neon de produção, configurar TLS e executar um processo contínuo separado do Pages. Use `API_HOST=0.0.0.0` se a plataforma precisar expor a porta do processo. O proxy HTTPS deve encaminhar a API sem registrar cabeçalhos de autorização ou corpos das requisições. O limite de tentativas de autenticação é por IP no processo da API.
+O piloto usa o Pages para a interface, Render Free para a API e um projeto Neon Free dedicado, `judoquiz-pages-piloto`. A branch do banco é `pages-piloto`. O [Blueprint](render.yaml) define o plano Free, a região Ohio e a origem do frontend. A primeira chamada após 15 minutos de inatividade pode levar cerca de um minuto. Rodadas de visitantes em andamento ficam na memória da API. Os resultados de usuários autenticados persistem no Neon. [Limites do Render Free](https://render.com/docs/free)
+
+1. Para atualizar o esquema, use a credencial do migrador em um terminal autorizado. A configuração do piloto nesta máquina usa arquivos ignorados pelo Git.
+
+   ```powershell
+   $env:NEON_PRODUCTION_BRANCH_ID='br-green-voice-bn02hl7s'
+   $env:MIGRATION_DATABASE_URL=(Get-Content -Raw .env.pages-migrate).Trim()
+   try { pnpm db:production } finally { Remove-Item Env:MIGRATION_DATABASE_URL }
+   $env:DATABASE_URL=(Get-Content -Raw .env.pages-app).Trim()
+   try { pnpm check:production } finally { Remove-Item Env:DATABASE_URL }
+   ```
+
+2. Configure o Web Service conforme o Blueprint, com a conexão de `judoquiz_app` em `DATABASE_URL`. O processo confere branch, banco, TLS e privilégios na inicialização. Verifique HTTP 200 em `/healthz`.
+3. No repositório GitHub, abra **Settings → Secrets and variables → Actions → Variables** e defina `VITE_API_URL` como a origem HTTPS do Render, sem `/api`. Execute **Publicar no GitHub Pages** na `main` para incorporar o endereço ao frontend.
+4. Acesse o Pages, cadastre uma conta, conclua um simulado e abra o histórico em outra sessão com a mesma conta. Para conceder o primeiro acesso administrativo, use `pnpm db:promote:production SEU_USUARIO` no ambiente do migrador depois do cadastro. Para enviar códigos de recuperação, siga a [configuração de e-mail](#recuperação-de-senha).
 
 ### Contas e pontuação
 
