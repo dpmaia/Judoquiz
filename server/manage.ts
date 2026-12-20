@@ -5,7 +5,7 @@ import {connect, transaction} from './db';
 import {applicationUrl, connectionUrl, localSettings} from './local-env';
 import {username} from './validation';
 
-import {remote, developmentUrl, verifyTarget} from './target';
+import {remote, production, developmentUrl, productionUrl, verifyTarget} from './target';
 const migrationRole = 'judoquiz_migrator';
 const credentials = new URL('../.env.migrations', import.meta.url);
 
@@ -29,10 +29,10 @@ function scramVerifier(secret: string) {
   return `SCRAM-SHA-256$4096:${salt.toString('base64')}$${storedKey}:${serverKey}`;
 }
 
-const [command, argument] = process.argv.slice(2);
+const [command, argument] = process.argv.slice(2).filter(value => value !== '--neon-dev' && value !== '--neon-production');
 try {
-  if(remote && !['migrate','check','promote'].includes(command)) throw Error();
-  const local = remote ? undefined : localSettings(command === 'bootstrap');
+  if((remote || production) && !['migrate','check','promote'].includes(command)) throw Error();
+  const local = remote || production ? undefined : localSettings(command === 'bootstrap');
   if (local?.settings.JUDOQUIZ_APP_USER !== undefined && local?.settings.JUDOQUIZ_APP_USER !== 'judoquiz_app') {
     throw new Error('As migrations concedem acesso a judoquiz_app.');
   }
@@ -52,7 +52,7 @@ try {
       console.log('Conta de migrations provisionada.');
     } finally { await pool.end(); }
   } else if (command === 'migrate' || command === 'promote') {
-    const pool = connect(remote ? developmentUrl(true) : connectionUrl(local!, migrationRole, migrationPassword()));
+    const pool = connect(production ? productionUrl(true) : remote ? developmentUrl(true) : connectionUrl(local!, migrationRole, migrationPassword()));
     try {
       await transaction(pool, async db => {
         await verifyTarget(db,true);
@@ -79,7 +79,7 @@ try {
       console.log(command === 'migrate' ? 'Migrations aplicadas.' : 'Primeiro administrador promovido.');
     } finally { await pool.end(); }
   } else if (command === 'check') {
-    const pool = connect(remote?developmentUrl():applicationUrl(local!));
+    const pool = connect(production ? productionUrl() : remote ? developmentUrl() : applicationUrl(local!));
     try {
       await verifyTarget(pool);
       const {rows: [version]} = await pool.query('show server_version');
@@ -96,6 +96,6 @@ try {
 } catch (error) {
   const code = (error as NodeJS.ErrnoException).code;
   console.error(`Falha em ${command ?? 'comando'}.`, code && /^[A-Z0-9_]{2,20}$/.test(code) ? `Código: ${code}.` : '',
-    'Verifique a configuração local, as credenciais e a existência da conta, conforme o README.');
+    'Verifique o ambiente, as credenciais e a existência da conta, conforme o README.');
   process.exitCode = 1;
 }

@@ -11,6 +11,7 @@ import {HttpError} from './validation';
 export function createApp(pool: Pool, frontendOrigin: string,deliver?:Delivery) {
   const app = express();
   app.disable('x-powered-by');
+  app.get('/healthz', (_req, res) => res.set('Cache-Control', 'no-store').sendStatus(200));
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     res.vary('Origin');
