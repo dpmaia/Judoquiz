@@ -133,9 +133,9 @@ export function AccountPage() {
         }
       })}>
         <IdentityFields showEmail={registering}/>
-        <label>Senha<input name="password" type="password" autoComplete={registering ? 'new-password' : 'current-password'} minLength={12} required/></label>
+        <label>Senha<input name="password" type="password" autoComplete={registering ? 'new-password' : 'current-password'} minLength={12} aria-describedby={registering ? 'password-hint' : undefined} required/></label>
+        {registering && <p id="password-hint" className="hint">Use pelo menos 12 caracteres na senha.</p>}
         {registering&&<label>Como vai usar o JudoQuiz?<select name="role"><option value="student">Quero estudar</option><option value="teacher">Quero estudar e solicitar acesso docente</option></select></label>}
-        {registering && <p className="hint">Use pelo menos 12 caracteres na senha.</p>}
         <div className="actions">
           <button className="button" disabled={pending}>{registering ? 'Criar conta' : 'Entrar'}</button>
           {!registering&&<Link to="/recuperar">Esqueci minha senha</Link>}<button className="button secondary" type="button" disabled={pending} onClick={() => {

@@ -32,8 +32,11 @@ export function email(value: unknown) {
 }
 
 export function password(value: unknown) {
-  if (typeof value !== 'string' || [...value].length < 12 || Buffer.byteLength(value) > 256) {
-    throw new HttpError(400, 'Use uma senha de pelo menos 12 caracteres e até 256 bytes.');
+  if (typeof value !== 'string' || [...value].length < 12) {
+    throw new HttpError(400, 'Use pelo menos 12 caracteres na senha.');
+  }
+  if (Buffer.byteLength(value) > 256) {
+    throw new HttpError(400, 'A senha está muito longa. Use uma senha mais curta.');
   }
   return value;
 }
