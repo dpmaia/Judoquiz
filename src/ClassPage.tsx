@@ -8,10 +8,11 @@ import {categoryNames,type Question} from './domain';
 import {shuffle} from './quiz';
 import {considered,gradeLabels as grade} from './report';
 function GroupForm({group,save}:{group?:Row;save:(v:Row)=>void}){
-  return <form onSubmit={e=>save(fields(e))}><label>Nome da turma<input name="name" defaultValue={group?.name} required/></label>
+  const [processing,onProcessing]=useState(false);
+  return <form onSubmit={e=>{const body=fields(e);if(!processing)save(body)}}><label>Nome da turma<input name="name" defaultValue={group?.name} required/></label>
     <label>Descrição<textarea name="description" defaultValue={group?.description}/></label>
     <label>Faixas contempladas<input name="belts" defaultValue={group?.belts}/></label>
-    <Photo name="image" value={group?.image||''}/><button>{group?'Salvar turma':'Criar turma'}</button></form>
+    <Photo name="image" value={group?.image||''} {...{processing,onProcessing}}/><button disabled={processing}>{group?'Salvar turma':'Criar turma'}</button></form>
 }
 export function ClassPage(){
   const {data,status,send}=usePanel('/classes');

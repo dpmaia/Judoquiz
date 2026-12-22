@@ -1,7 +1,8 @@
 import {FlowPage,RowLink} from './FlowPage';
 import {OfficialBank,MediaLibrary} from './OfficialBank';
 import {confirmAction} from './confirmation';
-import {useEffect,useState,type FormEvent,type ReactNode} from 'react';
+import {useEffect,useId,useState,type FormEvent,type ReactNode} from 'react';
+import {preparePhoto} from './photo';
 import {Link,Navigate,useNavigate,useParams} from 'react-router-dom';
 import {accountsEnabled,api,useAccount} from './accountApi';
 import {grades,questions} from './content';
@@ -231,21 +232,39 @@ function OpenRounds(){
     </section>
   })}</>
 }
-function Photo({value,name}:{value:string;name:string}){
+function Photo({value,name,processing,onProcessing}:{value:string;name:string;processing:boolean;onProcessing:(value:boolean)=>void}){
   const [src,set]=useState(value);
-  return <label>Imagem (até 12 KB){src&&<img width="88" alt="" src={src}/>}<input type="hidden" name={name} value={src}/>
-    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{
-      const file=e.target.files?.[0];if(!file)return;
-      if(file.size>12000){alert('Escolha uma imagem de até 12 KB.');return}
-      const reader=new FileReader();reader.onload=()=>set(String(reader.result));reader.readAsDataURL(file)
-    }}/><button type="button" onClick={()=>set('')}>Remover imagem</button></label>
+  const [error,fail]=useState('');
+  const hint=useId();
+  return <div className="photo-field">
+    <label>Foto{src&&<img width="88" alt="Prévia da foto" src={src}/>}
+      <input type="file" accept="image/*" aria-describedby={hint} disabled={processing} onChange={async e=>{
+        const input=e.currentTarget;
+        const file=input.files?.[0];
+        // Allow the same photo to be chosen again after removal or an error.
+        input.value='';
+        if(!file)return;
+        fail('');
+        onProcessing(true);
+        try{set(await preparePhoto(file))}
+        catch{fail('Não foi possível abrir esta foto. Escolha outra imagem, de preferência JPG ou PNG.')}
+        finally{onProcessing(false)}
+      }}/>
+    </label>
+    <p id={hint} className="hint">Escolha uma foto da galeria. Ela será ajustada automaticamente.</p>
+    {processing&&<p role="status">Preparando foto…</p>}
+    {error&&<p role="alert">{error}</p>}
+    <input type="hidden" name={name} value={src}/>
+    {src&&<button type="button" disabled={processing} onClick={()=>{set('');fail('')}}>Remover imagem</button>}
+  </div>
 }
 export function StudyProfile(){
   const {data,send,status}=usePanel('/profile');
-  return <>{status}{data&&<form onSubmit={e=>send('/profile',fields(e))}>
+  const [processing,onProcessing]=useState(false);
+  return <>{status}{data&&<form onSubmit={e=>{const body=fields(e);if(!processing)void send('/profile',body)}}>
     <label>Graduação presencial declarada<input name="physical" defaultValue={data.physical}/></label>
-    <Photo name="photo" value={data.photo}/>
-    <button>Salvar perfil de estudo</button>
+    <Photo name="photo" value={data.photo} {...{processing,onProcessing}}/>
+    <button disabled={processing}>Salvar perfil de estudo</button>
   </form>}</>
 }
 export function Profile({onImpact,teacher}:{teacher:boolean;onImpact:(rows:Row[])=>void}){
