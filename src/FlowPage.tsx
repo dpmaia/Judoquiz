@@ -33,8 +33,9 @@ export function FlowPage({title,section,back='/conta',subtitle,aside,children,gu
   </section>;
 }
 
-export function RowLink({to,title,hint}:{to:string;title:string;hint?:string}){
+export function RowLink({to,title,hint,image}:{to:string;title:string;hint?:string;image?:string}){
   return <Link className="row-link" aria-label={title} to={to}>
-    <span>{title}{hint&&<small>{hint}</small>}</span><span aria-hidden="true">→</span>
+    {image&&<img className="class-photo" src={image} alt=""/>}
+    <span className={image?'class-summary-name':undefined}>{title}{hint&&<small>{hint}</small>}</span><span aria-hidden="true">→</span>
   </Link>;
 }

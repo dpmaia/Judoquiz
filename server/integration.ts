@@ -58,7 +58,7 @@ test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_0
     await request('PATCH','/practice/'+visitor.id,409,{questionId:sample.id,selected:sample.options[1]});
 
     const profile = await register(' ' + name.toUpperCase() + ' ', ' ' + email.toUpperCase() + ' ');
-    assert.deepEqual(profile, {id: profile.id, username: name, email, role: 'user', gradeId: 'branca', score: 0});
+    assert.deepEqual(profile, {id: profile.id, username: name, email, role: 'user', gradeId: 'branca', score: 0, photo: ''});
     await request('POST', '/accounts', 409, {username: name.toUpperCase(), email: 'other_' + email, password});
     await request('POST', '/accounts', 409, {username: otherName, email: email.toUpperCase(), password});
     await request('POST', '/accounts', 400, {username: otherName, email, password, role: 'admin'});

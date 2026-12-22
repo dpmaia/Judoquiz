@@ -23,6 +23,13 @@ const modeName = {simulado: 'Simulado', treino: 'Treino livre'};
 const sessionPath = (config: QuizConfig) => config.mode === 'treino' ? '/treino' : '/simulado/' + config.gradeId;
 const plural = (count: number, one: string, many: string) => count + ' ' + (count === 1 ? one : many);
 
+function AccountAvatar({account}: {account: Account}) {
+  const [failed, setFailed] = useState(false);
+  return <b className="avatar" aria-hidden="true">{account.photo&&!failed
+    ? <img src={account.photo} alt="" onError={()=>setFailed(true)}/>
+    : account.username.slice(0,2).toUpperCase()}</b>;
+}
+
 function Layout({children}: {children: ReactNode}) {
   const {pathname, search, state} = useLocation();
   const navigate = useNavigate();
@@ -67,7 +74,7 @@ function Layout({children}: {children: ReactNode}) {
           </Link>
 
           <NavLink className="mobile-requirements" to="/requisitos"><Icon name="book" size={17}/>Requisitos</NavLink>
-          {accountsEnabled && <NavLink className="account-link" to="/conta">{account?<><span>Conta</span><b className="avatar">{account.username.slice(0,2).toUpperCase()}</b></>:"Entrar"}</NavLink>}
+          {accountsEnabled && <NavLink className="account-link" to="/conta">{account?<><span>Conta</span><AccountAvatar key={account.id+':'+(account.photo||'')} account={account}/></>:"Entrar"}</NavLink>}
           {account?.role==='admin'&&pathname.startsWith('/gestao')?<nav className="study-nav staff-nav" aria-label="Administração">
             <NavLink end to="/gestao">Painel</NavLink><NavLink to="/gestao/usuarios">Usuários</NavLink><NavLink to="/gestao/banco">Banco oficial</NavLink>
           </nav>:account&&pathname.startsWith('/professor')?<nav className="study-nav staff-nav" aria-label="Área do professor">

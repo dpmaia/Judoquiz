@@ -10,7 +10,7 @@ import {email, HttpError, object, password, username} from './validation';
 
 import {audit,closeOpen,check} from './classes';
 export type Delivery=(address:string,code:string)=>Promise<void>;
-const fields = 'id, username, email, role, grade_id as "gradeId", score';
+const fields = 'id, username, email, role, grade_id as "gradeId", score, photo';
 const sessionHash = (token: string) => createHash('sha256').update(token).digest('hex');
 const invalidLogin = () => new HttpError(401, 'Usuário ou senha incorretos.');
 const sensitive = () => rateLimit({

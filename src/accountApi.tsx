@@ -37,6 +37,7 @@ const Session = createContext({
   token: null as string | null, account: null as Account | null, checking: false, error: '',
   signIn: (_token: string, _account: Account) => {}, signOut: () => {},
   setAccount: (_account: Account) => {}, retry: () => {},
+  setPhoto: (_accountId: string, _photo: string) => {},
 });
 
 export const useAccount = () => useContext(Session);
@@ -64,6 +65,9 @@ export function AccountProvider({children}: {children: ReactNode}) {
   }, [token, revision]);
 
   return <Session.Provider value={{token, account, checking, error, setAccount,
+    setPhoto(accountId, photo) {
+      setAccount(current => current?.id === accountId ? {...current, photo} : current);
+    },
     signIn(nextToken, profile) {
       sessionStorage.setItem(sessionKey, nextToken);
       setToken(nextToken);

@@ -260,8 +260,14 @@ function Photo({value,name,processing,onProcessing}:{value:string;name:string;pr
 }
 export function StudyProfile(){
   const {data,send,status}=usePanel('/profile');
+  const {account,setPhoto}=useAccount();
   const [processing,onProcessing]=useState(false);
-  return <>{status}{data&&<form onSubmit={e=>{const body=fields(e);if(!processing)void send('/profile',body)}}>
+  return <>{status}{data&&<form onSubmit={async e=>{
+    const body=fields(e);
+    if(processing)return;
+    const saved=await send('/profile',body);
+    if(saved&&account&&typeof body.photo==='string')setPhoto(account.id,body.photo);
+  }}>
     <label>Graduação presencial declarada<input name="physical" defaultValue={data.physical}/></label>
     <Photo name="photo" value={data.photo} {...{processing,onProcessing}}/>
     <button disabled={processing}>Salvar perfil de estudo</button>

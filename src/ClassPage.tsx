@@ -37,7 +37,9 @@ function Group({g,act,others}:{g:Row;act:Send;others:Row[]}){
   const [copied,copy]=useState('');
   const active=g.mine||g.status==='active';
   const button=(label:string,action:string,b?:Row,warning?:string)=><button onClick={()=>act(action,b,warning)}>{label}</button>;
-  return <details open={params.get('turma')===g.id||undefined}><summary>{g.name} · {g.archived?'Arquivada':g.mine?'Responsável':g.transfer?'Transferência pendente':g.status==='invited'?'Convite':g.status==='denied'?'Recusada':!active?'Pedido enviado':g.staff?'Auxiliar':'Aluno'}</summary>
+  return <details open={params.get('turma')===g.id||undefined}><summary>
+    {g.image&&<img className="class-photo" src={g.image} alt=""/>}
+    <span className="class-summary-name">{g.name} · {g.archived?'Arquivada':g.mine?'Responsável':g.transfer?'Transferência pendente':g.status==='invited'?'Convite':g.status==='denied'?'Recusada':!active?'Pedido enviado':g.staff?'Auxiliar':'Aluno'}</span></summary>
     {g.image&&<img width="96" src={g.image} alt=""/>}<p>{[g.description,g.belts].filter(Boolean).join(' · ')} {(g.description||g.belts)&&' · '}Responsável {g.responsible}</p>
     {g.transfer&&<>{button('Assumir turma','decision',{accept:true},'Aceitar a responsabilidade da turma?')}{button('Recusar transferência','decision',{accept:false})}</>}
     {!g.archived&&g.status==='invited'&&<>{button('Aceitar convite','accept')}{button('Recusar convite','reject',{},'Recusar convite?')}</>}

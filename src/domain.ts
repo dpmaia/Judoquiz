@@ -8,6 +8,6 @@ export type Question = {clip?:Media;author?:string;license?:string;version?:numb
 export type QuizConfig = {program?:string;classId?:string;activity?:string;group?:string;pause?:boolean;official?:boolean;gradeId:string;count:number;categories:Category[];cumulative:boolean;mode:'simulado'|'treino'};
 export type Response = {questionId:string;selected:string;correct:boolean};
 export type Result = {deck?:Question[];id:string;date:string;config:QuizConfig;responses:Response[];correct:number;wrong:number};
-export type Account = {id:string;username:string;email:string;role:'user'|'admin';gradeId:string;score:number};
+export type Account = {id:string;username:string;email:string;role:'user'|'admin';gradeId:string;score:number;photo?:string};
 export type Attempt = {id:string;config?:QuizConfig;answers?:Record<string,string>;deadline?:string;questions:Question[]};
 export type GradedResult = Result & {expired?:boolean;feedback?:string;locked?:boolean;seconds?:number;scoreDelta:number;score:number;gradeId:string};

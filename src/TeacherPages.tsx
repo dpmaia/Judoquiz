@@ -58,7 +58,7 @@ export function TeacherPage({mode}:{mode:'home'|'activities'|'results'|'rights'|
     aside={<><h2>{results?'Resultados básicos':'Papéis por turma'}</h2><p>{results?'Uma entrega com zero acertos é diferente de uma atividade que ainda não foi enviada. Somente docentes autorizados acessam os detalhes.':'As permissões de auxiliar são definidas por turma. Seu estudo individual permanece privado.'}</p><Link to="/turmas">Minhas turmas →</Link></>}>
     {mode==='home'?<>
       <Link className="button" to="/turmas?nova=1">Criar turma</Link>
-      {groups.map(g=><RowLink key={g.id} to={'/turmas?turma='+g.id} title={g.name} hint={g.archived?'Arquivada':[
+      {groups.map(g=><RowLink key={g.id} to={'/turmas?turma='+g.id} title={g.name} image={g.image} hint={g.archived?'Arquivada':[
         g.mine?'Responsável':'Auxiliar',
         (g.mine||g.rights[0])&&g.people.filter((p:Row)=>p.status==='active'&&p.kind==='student').length+' alunos',
         (g.mine||g.rights[2])&&g.people.filter((p:Row)=>p.status==='requested').length+' pedidos de entrada'

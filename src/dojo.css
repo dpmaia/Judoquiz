@@ -61,7 +61,11 @@ h2{font-size:24px;line-height:1.3}
 .study-nav a{padding:12px 10px;border-radius:5px;font-size:14px;font-weight:bold}
 .study-nav a[aria-current=page],.study-nav a:hover{background:var(--soft);color:var(--primary)}
 .account-link{font:bold 14px Inter;gap:16px;color:var(--ink)}
-.avatar{background:var(--soft);height:44px;width:44px;border-radius:50%}
+.avatar{background:var(--soft);height:44px;width:44px;border-radius:50%;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.class-photo{width:48px;height:48px;object-fit:cover;border-radius:6px;flex:0 0 48px}
+.class-summary-name{flex:1;min-width:0}
+.portal summary:has(>.class-photo){gap:10px}
 .eyebrow{margin-top:36px;color:var(--primary);font-size:12px;font-weight:bold}
 .group-view{grid-template-columns:minmax(0,740fr) minmax(0,484fr);gap:64px}
 .group-view aside{margin-top:-80px}
