@@ -5,6 +5,7 @@ services:
     plan: free
     region: ohio
     branch: main
+    autoDeployTrigger: 'off'
     buildCommand: npx --yes pnpm@11.25.0 install --frozen-lockfile
     startCommand: node --import tsx server/start.ts --neon-production
     healthCheckPath: /healthz
@@ -13,8 +14,10 @@ services:
         value: "24"
       - key: API_HOST
         value: 0.0.0.0
+      - key: API_CLIENT_IP_HEADER
+        value: cf-connecting-ip
       - key: FRONTEND_ORIGIN
-        value: https://dpmaia.github.io
+        value: https://judoquiz.com.br
       - key: NEON_PRODUCTION_BRANCH_ID
         value: br-green-voice-bn02hl7s
       - key: DATABASE_URL

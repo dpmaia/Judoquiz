@@ -10,6 +10,13 @@ const local: Media = {
 
 afterEach(() => {cleanup(); vi.restoreAllMocks()});
 
+it('exibe o aviso de atribuição somente no player visível',()=>{
+  const view=render(<VideoPlayer media={local} preloadOnly/>);
+  expect(screen.queryByText(/Vídeos do Instituto Kodokan/)).toBeNull();
+  view.rerender(<VideoPlayer media={local}/>);
+  expect(screen.getByText(/Vídeos do Instituto Kodokan.*Todos os direitos reservados.*não possui nenhuma afiliação com o Kodokan/)).toBeDefined();
+});
+
 it('exibe o trecho local assim que a busca termina, sem tela de preparação', () => {
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
   const {container} = render(<VideoPlayer media={local}/>);

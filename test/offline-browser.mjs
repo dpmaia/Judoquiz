@@ -8,13 +8,16 @@ import {pathToFileURL} from 'node:url';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 // Override even an inherited VITE_API_URL. Keep this test out of the deployable dist.
 process.env.VITE_API_URL='';
-const mode='github-pages';
+delete process.env.JUDOQUIZ_RELEASE_MODE;
+// This local-only exercise has the complete study assets, unlike a distribution artifact.
+const mode='production';
 const outDir=await mkdtemp(resolve('node_modules/.judoquiz-offline-'));
 let browser,server;
 try{
-  await build({mode,logLevel:'error',build:{outDir,emptyOutDir:false}});
-  server=await preview({mode,build:{outDir},preview:{port:5196,strictPort:true,host:'127.0.0.1'}});
-  browser=await chromium.launch({channel:'chrome',headless:true});
+  await build({mode,base:'/Judoquiz/',logLevel:'error',build:{outDir,emptyOutDir:false}});
+  server=await preview({mode,base:'/Judoquiz/',build:{outDir},preview:{port:5196,strictPort:true,host:'127.0.0.1'}});
+  const executablePath=process.env.PLAYWRIGHT_CHROME_EXECUTABLE;
+  browser=await chromium.launch({...(executablePath?{executablePath}:{channel:'chrome'}),headless:true});
   const page=await browser.newPage({viewport:{width:390,height:844}});
   page.setDefaultTimeout(8000);
   const origin='http://127.0.0.1:5196';

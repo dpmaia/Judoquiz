@@ -7,13 +7,14 @@ import type {AddressInfo} from 'node:net';
 import type {Account, Attempt, GradedResult, Question} from '../src/domain';
 import {createApp} from './app';
 import {connect} from './db';
-import {testUrl,verifyTarget,remote} from './target';
+import {testUrl,verifyTarget,verifyApplicationGrants,remote} from './target';
 import {questions} from '../src/content';
 import {expire} from './attempts';
 
 test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_000 : 60_000}, async () => {
   const pool = connect(testUrl());
   await verifyTarget(pool);
+  await verifyApplicationGrants(pool);
   console.log(remote?'Neon dev verificado':'PostgreSQL local verificado');
   let recovery='';
   const server = createApp(pool, 'http://localhost:5173',async(_,code)=>{recovery=code}).listen(0, '127.0.0.1');
@@ -58,7 +59,7 @@ test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_0
     await request('PATCH','/practice/'+visitor.id,409,{questionId:sample.id,selected:sample.options[1]});
 
     const profile = await register(' ' + name.toUpperCase() + ' ', ' ' + email.toUpperCase() + ' ');
-    assert.deepEqual(profile, {id: profile.id, username: name, email, role: 'user', gradeId: 'branca', score: 0, photo: ''});
+    assert.deepEqual(profile, {id: profile.id, username: name, email, role: 'user', gradeId: 'branca', score: 0, photo: '',emailVerified:false,pendingEmail:null});
     await request('POST', '/accounts', 409, {username: name.toUpperCase(), email: 'other_' + email, password});
     await request('POST', '/accounts', 409, {username: otherName, email: email.toUpperCase(), password});
     await request('POST', '/accounts', 400, {username: otherName, email, password, role: 'admin'});
@@ -67,11 +68,20 @@ test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_0
     await request('GET', '/admin/accounts', 401);
     const {token} = await login(name.toUpperCase());
     assert.deepEqual(await request('GET', '/me', 200, undefined, token), profile);
+    recovery='';
+    await request('POST','/recover',204,{email});
+    assert.equal(recovery,'','Endereço não confirmado não recebe código de recuperação.');
     await request('GET', '/admin/accounts', 403, undefined, token);
     await request('PATCH', '/me', 400, {score: 999, currentPassword: password}, token);
     await request('PATCH', '/me', 403, {email: 'updated_' + email, currentPassword: 'incorrect password'}, token);
     const edited = await request<Account>('PATCH', '/me', 200, {email: ' UPDATED_' + email, currentPassword: password}, token);
-    assert.equal(edited.email, 'updated_' + email);
+    assert.equal(edited.email,email);
+    assert.equal(edited.pendingEmail,'updated_'+email);
+    await request('POST','/email/verification',204,{},token);
+    const confirmed=await request<Account>('POST','/email/confirm',200,{code:recovery},token);
+    assert.equal(confirmed.email,'updated_'+email);
+    assert.equal(confirmed.emailVerified,true);
+    assert.equal(confirmed.pendingEmail,null);
 
     const start = (gradeId: string) => request<Attempt>('POST', '/attempts', 201,
       {gradeId, available:7,count: 10, categories: [], cumulative: true, mode: 'simulado'}, token);
@@ -144,13 +154,15 @@ test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_0
     assert.deepEqual(await request('GET', '/attempts/' + study.id, 200, undefined, token), study);
 
     const admin = await register(otherName, otherName + '@example.test');
-    const adminSession = await login(otherName);
+    let adminSession = await login(otherName);
     assert.deepEqual(await request('GET', '/attempts', 200, undefined, adminSession.token), []);
     await request('GET', '/attempts/' + study.id, 404, undefined, adminSession.token);
     const existingAdmin = await pool.query("select 1 from public.judoquiz_accounts where role = 'admin' limit 1");
     const promoted = spawnSync(process.execPath, ['--import', 'tsx', 'server/manage.ts', 'promote', otherName,...(remote?['--neon-dev']:[])], {encoding: 'utf8'});
     if (!existingAdmin.rowCount) {
       assert.equal(promoted.status, 0, 'comando de promoção');
+      await request('GET','/me',401,undefined,adminSession.token);
+      adminSession=await login(otherName);
       const list = await request<Account[]>('GET', '/admin/accounts', 200, undefined, adminSession.token);
       assert.equal(list.find(row => row.id === admin.id)?.role, 'admin');
     } else {
@@ -158,6 +170,9 @@ test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_0
     }
     await assert.rejects(pool.query("update public.judoquiz_accounts set role = 'admin' where id = $1", [profile.id]), {code: '42501'});
     await assert.rejects(pool.query('update public.judoquiz_accounts set score = -1 where id = $1', [profile.id]), {code: '23514'});
+    await assert.rejects(pool.query('create table public.jq_security_test_probe (id integer)'),{code:'42501'});
+    await assert.rejects(pool.query("update public.jq_audit set action='test' where false"),{code:'42501'});
+    await assert.rejects(pool.query('select public.jq_admin_access($1,$2,true,$3)',[profile.id,admin.id,'Ator inválido']),{code:'42501'});
 
     if(existingAdmin.rowCount){
       const {readFileSync}=await import('node:fs');
@@ -167,14 +182,29 @@ test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_0
       try{
         await verifyTarget(owner,true);
         await owner.query("update judoquiz_accounts set role='admin' where id=$1 and username=$2",[admin.id,otherName]);
+        await owner.query('delete from judoquiz_sessions where account_id=$1',[admin.id]);
       }finally{await owner.end()}
+      adminSession=await login(otherName);
     }
+    const adminTTL=(await pool.query('select extract(epoch from (expires_at-now())) as seconds from judoquiz_sessions where account_id=$1',[admin.id])).rows[0].seconds;
+    assert.ok(Number(adminTTL)>0&&Number(adminTTL)<=3600);
+    const {rows:pageAccounts}=await pool.query(`insert into judoquiz_accounts(username,email,password_hash)
+      select 'page_'||$1||'_'||n,'page_'||$1||'_'||n||'@example.test','synthetic' from generate_series(1,51) n returning id`,[suffix]);
+    created.push(...pageAccounts.map(a=>a.id));
+    const firstPage=await request<Account[]>('GET','/admin/accounts',200,undefined,adminSession.token);
+    const secondPage=await request<Account[]>('GET','/admin/accounts?offset=50',200,undefined,adminSession.token);
+    assert.equal(firstPage.length,50);assert.ok(secondPage.length>0);
+    assert.equal(new Set([...firstPage,...secondPage].map(a=>a.id)).size,firstPage.length+secondPage.length);
+    await pool.query('delete from judoquiz_accounts where id=any($1::uuid[])',[pageAccounts.map(a=>a.id)]);
     {
       const post=(who:string,path:string,body:unknown,status=204)=>request<any>('POST',path,status,body,who);
       const aux=await register('aux_'+suffix,'aux_'+email);
       const auxToken=(await login(aux.username)).token;
       const learner=await register('learner_'+suffix,'learner_'+email);
       const student=(await login(learner.username)).token;
+      await post(student,'/email/verification',{});
+      const verified=await post(student,'/email/confirm',{code:recovery},200);
+      assert.equal(verified.emailVerified,true);
       for(const [who,user] of [[token,profile.id],[auxToken,aux.id]]){
         await post(who,'/teacher',{name:'Teste Local',academy:'Dojô',grade:'Roxa',reason:'Teste'});
         await post(who,'/classes',{name:'Grupo'},403);
@@ -211,8 +241,10 @@ test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_0
         const started=await post(student,path+'start',task,200);
         lastId=started.id;
         assert.equal(started.questions[0].answer,undefined);
+        await post(student,'/marks',{id:lastId,question:questions[0].id,favorite:true},403);
         const result=await post(student,'/attempts/'+lastId+'/finish',{answers:[{questionId:questions[0].id,selected:questions[0].answer}]},200);
         assert.equal(result.locked,true);
+        await post(student,'/marks',{id:lastId,question:questions[0].id,favorite:true},403);
         assert.equal(result.deck,undefined);
         assert.equal(result.scoreDelta,0);
       }
@@ -238,6 +270,16 @@ test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_0
       const original=await request<any>('GET','/attempts/'+lastId,200,undefined,student);
       assert.equal(original.deck[0].answer,questions[0].answer);
       assert.equal(original.correct,1);
+      await post(auxToken,'/marks',{id:lastId,question:questions[0].id,favorite:true},403);
+      const neverDraft=await post(token,path+'draft',{data:{name:'Revisão não liberada',rules:{...rules,review:'never'},students:[],questions:[questions[0].id]}},200);
+      const neverTask={activity:neverDraft.id};
+      await post(token,path+'publish',neverTask);
+      const neverAttempt=await post(student,path+'start',neverTask,200);
+      const neverResult=await post(student,'/attempts/'+neverAttempt.id+'/finish',{answers:[{questionId:questions[0].id,selected:questions[0].answer}]},200);
+      assert.equal(neverResult.locked,true);
+      await post(token,path+'close',neverTask);
+      await post(student,'/marks',{id:neverAttempt.id,question:questions[0].id,favorite:true},403);
+      assert.equal((await request<any>('GET','/attempts/'+neverAttempt.id,200,undefined,student)).locked,true);
       // A correction is isolated from every other connection and always rolled back.
       const sandbox=await pool.connect();
       try{
@@ -336,12 +378,42 @@ test('contas, autorização e simulados no PostgreSQL', {timeout: remote ? 420_0
       const delegated=await login(learner.username);
       const directory=await request<any[]>('GET','/admin/accounts',200,undefined,delegated.token);
       assert.ok(directory.every(u=>!('score' in u)&&!('gradeId' in u)));
-      await post(adminSession.token,'/manage',{...adminChange,data:{...adminChange.data,enabled:false}});
+      // Make revocation and an already authenticated write overlap at the same lock.
+      const revoking=await pool.connect();
+      let queued:Promise<unknown>|undefined;
+      try{
+        await revoking.query('begin');
+        await revoking.query('select public.jq_admin_access($1,$2,false,$3)',[admin.id,learner.id,'Teste concorrente']);
+        queued=post(delegated.token,'/manage',{action:'report',id:report.report_id,data:{decision:'review',note:'Ação revogada'}},401);
+        void queued.catch(()=>{});
+        let waiting=false;
+        for(let i=0;i<100&&!waiting;i++){
+          const {rows:[state]}=await pool.query(`select exists(select 1 from pg_stat_activity where pid<>pg_backend_pid()
+            and wait_event_type='Lock' and query='select pg_advisory_xact_lock(604172, 2)') as waiting`);
+          waiting=state.waiting;
+          if(!waiting)await new Promise(resolve=>setTimeout(resolve,10));
+        }
+        assert.ok(waiting,'A transação protegida aguardou a revogação');
+        await revoking.query('commit');
+        await queued;
+      }finally{
+        await revoking.query('rollback');revoking.release();
+        if(queued)await queued.catch(()=>{});
+      }
+      assert.equal((await pool.query('select note from jq_marks where report_id=$1',[report.report_id])).rows[0].note,'Conferido');
       await request('GET','/manage',401,undefined,delegated.token);
+      recovery='';
+      await post(student,'/recover',{email:learner.email});
+      for(let i=0;i<20&&!recovery;i++)await new Promise(resolve=>setTimeout(resolve,10));
+      const revokedCode=recovery;
+      assert.ok(revokedCode);
       await post(adminSession.token,'/manage',{action:'suspend',id:learner.id});
+      await post(student,'/reset',{code:revokedCode,password},400);
       await request('POST','/sessions',401,{username:learner.username,password});
       await post(adminSession.token,'/manage',{action:'restore',id:learner.id});
+      recovery='';
       await post(student,'/recover',{email:learner.email});
+      for(let i=0;i<20&&!recovery;i++)await new Promise(resolve=>setTimeout(resolve,10));
       assert.ok(recovery);
       await post(student,'/reset',{code:recovery,password});
       await post(student,'/reset',{code:recovery,password},400);

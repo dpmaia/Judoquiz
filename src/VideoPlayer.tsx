@@ -6,10 +6,19 @@ import {Icon} from './ui';
 type Props = {media: Media; maskEnabled?: boolean; preloadOnly?: boolean};
 
 export default function VideoPlayer(props: Props) {
+  if(__RELEASE_BUILD__)return props.media.source==='local'?<LocalPlayer {...props}/>:
+    <div className="video-shell" style={props.preloadOnly ? {display:'none'} : undefined}>
+      <div className="video-frame"><div className="video-curtain" role="status">Vídeo indisponível para distribuição.</div></div>
+      {!props.preloadOnly && <VideoAttribution/>}
+    </div>;
   return props.media.source === 'local' ? <LocalPlayer {...props}/> : <YouTubePlayerFrame {...props}/>;
 }
 
 const playerTitle = 'Demonstração da técnica';
+
+function VideoAttribution() {
+  return <p className="video-attribution">Vídeos do Instituto Kodokan (Kodokan × IJF Academy). Todos os direitos reservados. O Judô Quiz não possui nenhuma afiliação com o Kodokan.</p>;
+}
 
 function NameMask({media, maskEnabled}: Props) {
   const mask = media.mask;
@@ -130,7 +139,10 @@ function LocalPlayer({media, maskEnabled = true, preloadOnly = false}: Props) {
       {prepared && <NameMask media={media} maskEnabled={maskEnabled}/>}
       {error && <Curtain error/>}
     </div>
-    {!preloadOnly && <PlayerActions playing={playing} toggle={toggle} restart={restart} error={error}/>}
+    {!preloadOnly && <>
+      <PlayerActions playing={playing} toggle={toggle} restart={restart} error={error}/>
+      <VideoAttribution/>
+    </>}
   </div>;
 }
 
@@ -251,5 +263,6 @@ function YouTubePlayerFrame({media, maskEnabled = true}: Props) {
       {(loadError || concealed) && <Curtain error={loadError}/>}
     </div>
     <PlayerActions playing={playing} toggle={toggle} restart={restart} error={loadError}/>
+    <VideoAttribution/>
   </div>;
 }

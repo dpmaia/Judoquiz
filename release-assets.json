@@ -1,0 +1,633 @@
+{
+  "readyForDistribution": true,
+  "decision": "Todos os 125 ativos do inventário foram aprovados pelo responsável pelo Judô Quiz em 23/12/2026. Os vídeos apresentam atribuição ao Instituto Kodokan, direitos reservados e informação de ausência de afiliação. Publicação do site continua sujeita às demais verificações de liberação.",
+  "approved": [
+    {
+      "path": "dojo/968e3b44fb8b89e4.png",
+      "sha256": "8029a67b5f306ba12e862328a7be21380187c9655477a533700acd73c65250ee",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "dojo/a879e13b8584b8ef.svg",
+      "sha256": "d227032d1334534948d991a3eea162d46663518d97878ea36320f6d449cb20eb",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "dojo/b8acc758398481fc.svg",
+      "sha256": "99de7f12f6da8a945112556c73f15f15b3f99a06f0b8a2cecb1f8ce261a33e3a",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "dojo/c0ca7aca5723d519.svg",
+      "sha256": "7a5e0c4a1ec9bfa88b768d8937b80ab0476c5a6d639657f28022df52be22a811",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "fonts/ibm-plex-mono-medium.woff2",
+      "sha256": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "fonts/ibmplexmono-OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "fonts/inter-bold.ttf",
+      "sha256": "b37284b5701b6b168dfc770aa1a4ac492106422fd3ba76bc7641e37434e8019c",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "fonts/inter-OFL.txt",
+      "sha256": "f14f2b95a38f4f20cad4d27f7710593f37534c046641be0348da7c28365f4e39",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "fonts/inter.ttf",
+      "sha256": "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "fonts/lora-bold.ttf",
+      "sha256": "ac3145cd8846b6ab3522ac0579a4f5378271f6a93896cb800d27f301fa9f7758",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "fonts/lora-OFL.txt",
+      "sha256": "54c64a3982620e6d411a36d492f9c56021b71b84b0a118f23635de15c115bfa5",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "videos/_1eygIXLD_w.mp4",
+      "sha256": "1384d36e60403b33c3be0e6f636db0d16fa389d9c2e2effa875a2113c85922e2",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/_MWAdYi_LC4.mp4",
+      "sha256": "d0fbb56e1c2b2a690262e60ae53a03156e14f740b4e133efbeab9eb51b2b6e1c",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/-RHC4V7TQiY.mp4",
+      "sha256": "6c7b7290cac9df27e2ac3fb3b8bdaee317a3206b4086ec5a11f17e3437debd93",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/-zFQ6h4yKT4.mp4",
+      "sha256": "be2471aeabe10d52ce05c3f7077fe88aac63f356790195c7000a9313e1bfda3e",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/0aY2Tmchzs8.mp4",
+      "sha256": "f6153da4a92a9e07f6debfba872c1d10981fc45827d8f23944faf5da69b5c232",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/0itJFhV9pDQ.mp4",
+      "sha256": "420a82b401f6f832f110e7cb024b48da5b85c6db403cd6d64aaa52e7b2840c9a",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/2DsVvDw7b8g.mp4",
+      "sha256": "f361188460fc376c802ccca2b15ea6a318ecb957086355bc5a132653340b7d68",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/3b9Me3Fohpk.mp4",
+      "sha256": "d5bfffbbd7f9d8c57c00f6610d6293246e8e026f3f5b2eeb3a27e82a91abf6da",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/3Jb3tZvr9Ng.mp4",
+      "sha256": "a6a2739383f3bc47f591ec84097b6a2513949de41d00f8db562d50269a17b224",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/3VZVUAmiMD8.mp4",
+      "sha256": "364b1c7c352f51402994da3ee1863ff0762819f687b39579baad833aaea87a00",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/4BUUvqxi_Kk.mp4",
+      "sha256": "551d62102d8e3dcd7c17c9d1824cf7e9972e3db11405f19e19bcaab0326ba9eb",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/4pQd_bEnlf0.mp4",
+      "sha256": "53900bfad857f209abd4d3ae1a4542a0de4cc90b7b16602d7d446320733d052f",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/4QuzAAucQsA.mp4",
+      "sha256": "952001490cbc2a444b465716778016a59565bca04213ffc7fb4283c6891a0b93",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/4U3It-7PPsc.mp4",
+      "sha256": "08520420e756f422fdee0a876e591ed61cee9a9cffbd49d3298175089ee0d719",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/4x6S3Q-Ktv8.mp4",
+      "sha256": "6868398c04baa75fc4c92036e51c4e12f9078b3ec6d7fecad7bf54178496f40c",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/5_TS0YHdxcQ.mp4",
+      "sha256": "7eee75cf3abfb806c29659bfffa3b55e438020860013686ee1debd05bb013f67",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/51Htlp7xEvE.mp4",
+      "sha256": "881dc3b67e5dc37f57cfc0a219a7ac6676707ff8228f8eafbdf564b51bba9995",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/55-rFmBx53g.mp4",
+      "sha256": "d061229ba5c4f2f17e233642097f594de23b65033305f7111f42de570f21b2bf",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/5BowcjduxVc.mp4",
+      "sha256": "636b7265a3e1123e89f3bed69efbfb257500699f7965e33bf3200bbccdd6e267",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/5VhduA5xkbA.mp4",
+      "sha256": "7b9963163c0fb51be422f515f3948e6dec6c0f73a98518609ea25176b4489bfc",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/699i--pvYmE.mp4",
+      "sha256": "551b26653c753b15619c4b1c5bc9efa096f0a1595fec0cac8ce6614331be40d9",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/6CRBGLGz9j8.mp4",
+      "sha256": "c025e8c3b2976d11adae8559fa3b7711560df7a0fee4a42537d6a5b1e5c62a4c",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/6DnvhY0tQVM.mp4",
+      "sha256": "2c9b0b38211a280acad9aabd23842464f3375b72797e3e060dcc09b23b521b0b",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/6H5tmncOY4Q.mp4",
+      "sha256": "dd0bf6e7db519591b8613b109508e38b6f4340c8fe4db9af8c900b4d662c3d97",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/7hP1-W2yovk.mp4",
+      "sha256": "4c45a487bb94ca88535c2e33bcd2cb92f768f9d7606795d6da27c31c4ba2494a",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/880WbHvHv6A.mp4",
+      "sha256": "72c08cdf2712b78440189349c7538b0c8deb3b41e433ed6c198fb3072ae5c848",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/8b6kY4s4zH4.mp4",
+      "sha256": "c1bac41ca2eba0d6fe7b25d40d6dc6fb0f46b89f17538e9dc504f9be4614dd71",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/8F5p1zuJRG0.mp4",
+      "sha256": "6a94410203662ce1c73e9527724a906562fa477c366c39f7e9f8e4433c6f3559",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/8ZjM3X_EANo.mp4",
+      "sha256": "8b3d75fc49e8a411bbae44759cf885958416dbd531bc7c3bfb3896748c846c9f",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/92KbCm6pQeI.mp4",
+      "sha256": "5804e9a91ec88d13f88bb89d180ea49abf3a550aee459af6e66482fbdcf9cbd2",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/92zUYWBp5N8.mp4",
+      "sha256": "bdfbcc444d1a53b1771f0db6e4e900a53e5b429d37ac10cb0d5941944c9e3d1a",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/9bZAZSBtnGs.mp4",
+      "sha256": "a52b0b0460512c2dcb8c5fd7d19513cfd7c55bfc43c4d11347577d5993101faa",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/9f0n8jez7iA.mp4",
+      "sha256": "f77e9c14508ce3d52f8179122fd8b74c2d0d4a9999cafa0d6a6114e585103f84",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/AdnY_TrL7XE.mp4",
+      "sha256": "fdda34212dd21aa1d04688933b76e408243aaac65433cc8beef741c2127cd60a",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/AIlTvZb4RlE.mp4",
+      "sha256": "ddedd645659f5a3972d458fd3557c5e6b77d32c8b2926d8da76a195efd566018",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/AMHWDFR4ryo.mp4",
+      "sha256": "745539ca93937837942e0f21e2d211b91cdede03c8fdaf62536100516105acd6",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/BHLQS4K85bs.mp4",
+      "sha256": "66e2a1c27caef227b71dd3db441f36bb1ecf2bdc86c6f12838cfeea1ab9bdb3d",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/bp1tscHlePI.mp4",
+      "sha256": "bbc4f116a4764845d3c0690f578166e8cd74690b6445ec93e310ea03244b949f",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/bpc82SrunUU.mp4",
+      "sha256": "b980b9240de1f4b7de27950f378be5f5a3df002016a59769955d78b921d8b24b",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/bPKwtB4lyOQ.mp4",
+      "sha256": "2a0f58c3160d1d7e27cf4e2c828f411793f82f1e97acd03891e8298e7912c170",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/bWG9O1BVKtQ.mp4",
+      "sha256": "17c33709f603e5248de1a3f0bf18379647b0ebce70046a6f71dac67b6efaa319",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/BWWb0GoAtZw.mp4",
+      "sha256": "663b222b5aebbbf9c048fd42f92e45302e421d7caa7b1764eb7362dde6f11b36",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/c-A_nP7mKAc.mp4",
+      "sha256": "fab55d8befd51680bb588a579348d380e6ec80e54e950f94d8f70cffb84ea712",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/cHeIs-fSqwE.mp4",
+      "sha256": "2dba037b36e8c652422f41dda773100d11f98d54fc2b92c598fe926fcc0ef47c",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/ClY7g_pX-4s.mp4",
+      "sha256": "526d73b70f14ae4cd563fabce07ed120e8772b617e66a467b1dbdaf87d739e57",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/cnHRhSy8yi4.mp4",
+      "sha256": "2a4cd61e8d43f95f8af3c79aa3dac9c07a1821f3207d9f44a29e8e9a3778ceab",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/D_0fFcoIbvY.mp4",
+      "sha256": "b506d7775b62bc61a735396037089569a24ac131465193376438d9ede2ab4f48",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/dCyZTXyjIXE.mp4",
+      "sha256": "3af2724f5f337a0ee204d0bddc16bb8f9c5345b63bb5ace751a650a99dd6121a",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/DGDv2oMwmas.mp4",
+      "sha256": "ccba49535f36d3c8d4ea91f7ce18b092a4c5c7cd70937a428285df64227a3b89",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/dKKpnD3eLcY.mp4",
+      "sha256": "493ce2ce007f35c5ee2a1b383048a477dc5775df7b145b4b4ccdc481f92743df",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/e_lAjik1SUM.mp4",
+      "sha256": "f3c638b715e6feb9c8c116670c61b3e09be5086adf7efaecc14606d393476c53",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/E3nvQzClcAU.mp4",
+      "sha256": "2fa97869de232c88fb241d5df2f5b1518baa551fa8da70418440b11c1f1f2659",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/eeAHZB0v3XY.mp4",
+      "sha256": "ae3dbe0e02f66c686e3cf6c6f10c66ca169d0c85f9bd15515f2817a01b839b9a",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/EiqyoVcIAi8.mp4",
+      "sha256": "bc08c3dd9c3735bf57ebe8fcab185ab98c35883640d734dcffac318d6c599299",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/ff8U2TVZIYI.mp4",
+      "sha256": "1081cb2c7abdd9930633c05e8de11edfe5de88ed9bb40f80f5c5d068c7ef780c",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/Fgi9b8DJ5sQ.mp4",
+      "sha256": "87484cfccdebd459a51ef05d8233cc1818bc6f0546b37d2c2e8112f6c3ea8870",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/FQnOlCxo4oI.mp4",
+      "sha256": "38da8ddb53c29ec7622faf6534e05ec0a6667ae02113d017177a00bd7bfba2b5",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/gGPXvWL8VbE.mp4",
+      "sha256": "ba09d2563a37082d1a6edb7183bc8a8fa1c0eb5adbdfef5d171c2793bd1f31b2",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/GwweWqqFB5g.mp4",
+      "sha256": "9cde24c662c98776b11b1c458487c25b7f6de84b9b2973f26e59a2cb45156350",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/H2HtAJdiJcE.mp4",
+      "sha256": "cea5d5d2fcb9b62ef42701c2bd03a541d2bf9a9525e4ed874cf0fde0d3b352c6",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/HFuMjOv0WN8.mp4",
+      "sha256": "25c55cad9ad2ffef44dab24d098ba091e76d2e4cb4799fda774c11d12a3fcb1e",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/Hr0cOMGBDYo.mp4",
+      "sha256": "8a037fa983283b95cdb20eef4f70b040405950878195d254dc4299f024c4ec8f",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/iUpSu5J-bgw.mp4",
+      "sha256": "2bee208c3e9860d077c06d31911594f3a5e68d0a5d6aa41eef697095fb34f2eb",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/jeQ541ScLB4.mp4",
+      "sha256": "464155999a47f12d7d73724984d4b7080ae50e7841c61fd3944b30ce018c347c",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/JMJBjnst_DA.mp4",
+      "sha256": "70ff01e4c79606789f6f50e881164b355920aa5a52504e9392d12a0e0cda02d8",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/JPJx9-oAVns.mp4",
+      "sha256": "444def68ebfef50ea1b6fa859a69fb9f97e76a0a9008a37f7a1b484395556359",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/jZXENTLpJCI.mp4",
+      "sha256": "b3daa9f0e537045a2adaa998493274533b861e2e48e27f568bfe41d71ef1b2be",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/k2cHry9HByQ.mp4",
+      "sha256": "3abad890d5205958478aca06531c9895c0eeb7bb06fece2c4605b6524c2fa6de",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/lLU9wv52ni0.mp4",
+      "sha256": "6df12b9ca42979e4aba69692d333a081b4e635ace208917199de5f7928a2c0bd",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/lq1CUBRAm7s.mp4",
+      "sha256": "122115e02c43c5ac026241974966d7465f5f88774756c770d0f04cb0804fb3c0",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/M9_7De6A1kk.mp4",
+      "sha256": "1db75e79d6fb6143b52c9ba3371cf6cfa875719f122581127663113fb0335566",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/McfzA0yRVt4.mp4",
+      "sha256": "0b4079839f57105fdf65dcaa85e56267a7489f349e188346f64aaba4be928f85",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/MehP6I5cY2c.mp4",
+      "sha256": "cfb84fbd938fdb1d61f1fd30286878b21d813c11025a2ae835d066279328d56d",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/MGlyKmSuzdc.mp4",
+      "sha256": "cd0549dab7281c9200f615bfdc5e01dd3b58d6f2b7f62aa89f7fbc7ad2f062d2",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/MnNG67pF_a0.mp4",
+      "sha256": "31a5f9b326e67905fc3ae028546cd5d44f6e101bd6901eeae9e19995e4bc6374",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/NDaQuJOFBYk.mp4",
+      "sha256": "367eef39a33af6353542355c1b715c61875fa157e0ca8440ea4ca00acbd2eacb",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/nw1ZdRjrdRI.mp4",
+      "sha256": "b2677ec108429b40859a079a66ebd7f0b3968f41fdf5ba8b4fcc5cf88713d958",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/OR-HGHnarYc.mp4",
+      "sha256": "d012e6892d2b43435a0aa08e7711df45f0de40f11839ec865fdbfeea8d04c011",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/ORIYstuxYT8.mp4",
+      "sha256": "cc683c568c8e5510efabc5410a5b2b89c82fae91776ec181cd759e05719d8a1a",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/OWgSOlCuMXw.mp4",
+      "sha256": "8283b4f75585ab44f9e42200a76d90368450a42a8255ed7d8cc8786ca4faa6f5",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/PPe7E_7d7UI.mp4",
+      "sha256": "a81813db39440d3ee070c798236b64f0aeae8c88a9bcae6fd897251e000c5cd6",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/Q2fb9jaoUFQ.mp4",
+      "sha256": "63f69ccf88abc5db244b25e452b79a937c3915d8527c1f8cd9bfa73ce31550d8",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/QsmAxpmYLOI.mp4",
+      "sha256": "f98042b017bf45fa63e0ab0570cae491bb178365a9242849d2d96997c12fd9a3",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/qTo8HlAAkOo.mp4",
+      "sha256": "670bb97e7876f60e4ea58635008086b947bc9d3ab8a973c22d012f9bf682e0e7",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/ROeayhvom9U.mp4",
+      "sha256": "e4f87317e8445914c9e991096da52511e0f95d1a89839b7c83b018394aba84d0",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/SBapox2M2dE.mp4",
+      "sha256": "6498b6e495a3fc116f1b5f13061a5eb94d21598ed1147ad1208d5ee5890e83a6",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/SBf0aTma1VI.mp4",
+      "sha256": "2884f766f066e74f7c48696544991408a2a003a7dddc633e7663818815eb418e",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/seGsXy9I4G8.mp4",
+      "sha256": "87bb384263dfd961aa490b7b5cd54aaa784bc166ae8cd09f3ad50fc5cfe8961a",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/SnZciTAY9vc.mp4",
+      "sha256": "fbdea37e773316b26f1dd9e2ff5ae9949ad303218469ddc95fe609764c3f44d4",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/SU7Id6uVJ44.mp4",
+      "sha256": "c20ddf1d66f5dc7310883ca555e699042f3b5e2f2e88aac361522f38998e5625",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/Sy6sLWxkWYw.mp4",
+      "sha256": "63dd88208eed866ed279d772dc5c05db267e7a74f99c7f4d3ea14981843bf366",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/t3tQriIPdlI.mp4",
+      "sha256": "d69563d9a32e1962b972a18ce3f10b8ac744ede5b9a0f75baa4228593b915c67",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/tJylJYfBliA.mp4",
+      "sha256": "0489d6e81c4a5f662e2ca8b5ed5e0b7307ab2bdbb5ead7b5acb95239eee9be21",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/TmTWgrmViZc.mp4",
+      "sha256": "18e8ceacb0a1a007c12e81ea587c7519587c4a60fc1e1028598ad8458d29b063",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/tP1Sj1uDfSo.mp4",
+      "sha256": "0bf9c252d12f5dbe5bab935bebb8cf8f09abc791f8ed57714c0bfa94e6a7785f",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/TT7XJVSEQxA.mp4",
+      "sha256": "3d22a0c1fae7c013bdd6bc362c790c7b0c440c6a8516fb997ffc82ad28f3afb6",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/V-RS3uhtVWM.mp4",
+      "sha256": "c1dd4cdb11a6b111c17b4e041b8599e2edb8b83c4a45dcc5505256efb402fc58",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/VBaHzKaCXss.mp4",
+      "sha256": "99b0bd1ae191b9db7b2d05a05c7e7529e5b5f6cc3f51d02d1e0fa69e604f4dc1",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/VoktcQAxEPg.mp4",
+      "sha256": "41dc26b85ee354cb30d285bfbc7ae46859e410ed3ac9a91588aef829c10fe047",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/vu1TMVNnq34.mp4",
+      "sha256": "221cfc21d970e956fdf8eab936926e320499f6cf5c7d9ea6c4a0324608b0d9d5",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/vU6aJ2kFxoI.mp4",
+      "sha256": "9fe39072b17ba6e307ddaacfbbba51d10170bbcd7344c0357649ab7a6aff7200",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/w6G57bWACi0.mp4",
+      "sha256": "603d517db8f1a67052c332c8867b8a019a7618d9a79a0d14c760ef60aabe1ad7",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/WefAmW4azhk.mp4",
+      "sha256": "d0335d81bb33cb50bda9cdacdd75c2078037e1b9bc90a92a043d614eee8c7563",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/weVOpJ63gII.mp4",
+      "sha256": "c24fe55ac467bacf343c99160680914d4749958f21956d8f98d2350e99f5f5db",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/yaTGgRjnwB8.mp4",
+      "sha256": "862938d807fe63caa73635ec64f21efd687bbf647c1a2042bc6d80bdf1833ee9",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/yhu1mfy2vJ4.mp4",
+      "sha256": "684ffd6a25791923e7653594d3b10fd2800f697bab229bb3a26802bc50b3be94",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/yK_GSamSPko.mp4",
+      "sha256": "9ec4f3c4c3bf305c93de5d57f565dd7da8d5f3157d16b8c4c96bddbaf8e8ef4b",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/YUrogQWdwiY.mp4",
+      "sha256": "5ec13ce533a843c765e4fa7c7e8e7372b8e2d64fc2c4f81c7b9ceca498c17025",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/zIq0xI0ogxk.mp4",
+      "sha256": "79f757bfea749965291479f46d9bfcdafa8e6d41afab26b5ea7da1076aeab263",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/ZNL47q1aJNY.mp4",
+      "sha256": "8865783c794902f32a4ac0f91a9cf0c1cb1703419dd4a2ed9d5c3e999b4fe9da",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/zQR3IOXxO_Q.mp4",
+      "sha256": "2f1f6338385dc5427cc07100ca9fff3898ed7196888f984bb6939a09cc327416",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "videos/ZzEycg8R_9M.mp4",
+      "sha256": "8b4ba30f3641e89391518f705d1496c4917594d2ffd43007b19bdf5dd4bea40f",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026. Fonte identificada no catálogo: Instituto Kodokan (Kodokan × IJF Academy)."
+    },
+    {
+      "path": "visual-refs/ritsu-rei.jpg",
+      "sha256": "9863d501e39dd86e6594fe41ca8ef3077cedee7fb3933fc8919bbee9f973fb96",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    },
+    {
+      "path": "visual-refs/za-rei.jpg",
+      "sha256": "11146f7c6fc1199edd8fe5ccea6b4ec36d40676fd291f91f64316268076c05df",
+      "authorization": "Aprovação de distribuição expressa pelo responsável pelo Judô Quiz nesta conversa em 23/12/2026."
+    }
+  ],
+  "excluded": [],
+  "pending": []
+}

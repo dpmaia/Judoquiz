@@ -5,6 +5,7 @@ import {Profile,StudyProfile,LoginArt,NewPasswordFields,type Row} from './Portal
 import {Link, Navigate,useSearchParams,useNavigate} from 'react-router-dom';
 import {accountsEnabled, api, ApiError, useAccount} from './accountApi';
 import type {Account, GradedResult} from './domain';
+import {directoryPageSize} from './domain';
 import {virtualGrades} from './progression';
 import {FlowPage,RowLink} from './FlowPage';
 
@@ -14,7 +15,7 @@ const currentPassword = <label>Senha atual<input name="currentPassword" type="pa
 function IdentityFields({account,showEmail}: {account?:Account;showEmail:boolean}){
   return <>
     <label>Usuário<input name="username" autoComplete="username" defaultValue={account?.username} required maxLength={32}/></label>
-    {showEmail&&<label>E-mail<input name="email" type="email" autoComplete="email" defaultValue={account?.email} required maxLength={254}/></label>}
+    {showEmail&&<label>E-mail<input name="email" type="email" autoComplete="email" defaultValue={account?.pendingEmail??account?.email} required maxLength={254}/></label>}
   </>;
 }
 
@@ -46,8 +47,7 @@ export function AccountPage() {
     setPending(true);
     setError('');
     try {
-      await api('/sessions/current', session.token, 'DELETE');
-      session.signOut();
+      await session.logout();
       chooseTeacher(false);
       setMessage('');
       setDeleting(false);
@@ -55,7 +55,7 @@ export function AccountPage() {
     finally { setPending(false); }
   }
 
-  const errorNotice=error&&<p className="wrong-ink" role="alert">{error}</p>;
+  const errorNotice=(error||session.logoutWarning)&&<p className="wrong-ink" role="alert">{error||session.logoutWarning}</p>;
   if (!accountsEnabled) return <Navigate to="/" replace/>;
   if(account&&!session.checking&&!session.error){
     const security=params.has('seguranca');
@@ -72,13 +72,29 @@ export function AccountPage() {
         const data=security?{password:form.get('password')}:{username:form.get('username'),email:form.get('email')};
         const updated=await api<Account>('/me',session.token,'PATCH',{...data,currentPassword:form.get('currentPassword')});
         session.setAccount(updated);
-        setMessage(security?'Senha atualizada.':'Dados atualizados.');
+        setMessage(security?'Senha atualizada.':updated.pendingEmail?'Dados atualizados. Confirme o novo e-mail em Segurança.':'Dados atualizados.');
       })}>
         {edit&&<IdentityFields account={account} showEmail/>}
         {currentPassword}
         {security&&<NewPasswordFields confirmLabel="Confirmar nova senha"/>}
         <button disabled={pending}>{security?'Alterar senha':'Salvar alterações'}</button>
       </form>
+      {security&&(!account.emailVerified||account.pendingEmail)&&<>
+        <h2>Confirmação de e-mail</h2>
+        <p>Confirme {account.pendingEmail??account.email} para habilitar a recuperação de acesso.</p>
+        <form onSubmit={event=>void submit(event,async()=>{
+          await api('/email/verification',session.token,'POST',{});
+          setMessage('Código de confirmação solicitado. Confira sua caixa de e-mail.');
+        })}><button disabled={pending}>Enviar código de confirmação</button></form>
+        <form onSubmit={event=>void submit(event,async form=>{
+          const confirmed=await api<Account>('/email/confirm',session.token,'POST',{code:String(form.get('code')).trim()});
+          session.setAccount(confirmed);setMessage('E-mail confirmado.');
+        })}>
+          <label>Código de confirmação<input name="code" required autoComplete="one-time-code" maxLength={64}/></label>
+          <button disabled={pending}>Confirmar e-mail</button>
+        </form>
+      </>}
+      {security&&account.emailVerified&&!account.pendingEmail&&<p>E-mail confirmado para recuperação de acesso.</p>}
       {security&&<Link to="/recuperar">Recuperar acesso →</Link>}
     </FlowPage>;
     return <FlowPage title="Minha conta" section={section} back="/" subtitle={account.username}
@@ -124,7 +140,7 @@ export function AccountPage() {
           await api('/accounts', null, 'POST', {...credentials, email: form.get('email')});
           chooseTeacher(form.get('role')==='teacher');
           setRegistering(false);
-          setMessage('Conta criada. Entre para começar.');
+          setMessage('Conta criada. Entre para começar e confirme seu e-mail em Segurança.');
         } else {
           const result = await api<{token: string; account: Account}>('/sessions', null, 'POST', credentials);
           session.signIn(result.token, result.account);
@@ -173,7 +189,15 @@ export function AccountListPage({admin = false}: {admin?: boolean}) {
     setLoading(true);
     setError('');
     const load = admin
-      ? api<Account[]>('/admin/accounts', token).then(rows => { if (active) setAccounts(rows); })
+      ? (async()=>{
+          const rows:Account[]=[];
+          for(let offset=0;active;offset+=directoryPageSize){
+            const page=await api<Account[]>('/admin/accounts'+(offset?'?offset='+offset:''),token);
+            rows.push(...page);
+            if(page.length<directoryPageSize)break;
+          }
+          if(active)setAccounts(rows);
+        })()
       : api<GradedResult[]>('/attempts', token).then(rows => { if (active) setAttempts(rows); });
     load.catch((err: ApiError) => {
       if (!active) return;

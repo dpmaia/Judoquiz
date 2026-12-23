@@ -30,12 +30,20 @@ await once(server,'listening');
 process.env.VITE_API_URL='http://127.0.0.1:'+server.address().port;
 const vite=await createServer({server:{host:'127.0.0.1',port:5179,strictPort:true}});
 await vite.listen();
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const executablePath=process.env.PLAYWRIGHT_CHROME_EXECUTABLE;
+const browser=await chromium.launch({...(executablePath?{executablePath}:{channel:'chrome'}),headless:true});
 const suffix=randomBytes(5).toString('hex'),password=randomBytes(20).toString('hex');
 const names=['gestor','sensei','aluno','sucessor'].map(v=>v+'_'+suffix);
 const dir='output/playwright/v1/';
 mkdirSync(dir,{recursive:true});
 let step='início',p;
+const identities=new WeakMap();
+async function newPage(options){
+  const page=await browser.newPage(options);
+  const apiOrigin='http://127.0.0.1:'+server.address().port;
+  await page.route('**/*',route=>[origin,apiOrigin].includes(new URL(route.request().url()).origin)?route.continue():route.abort());
+  return page;
+}
 const click=async name=>{
   await p.getByRole('button',{name,exact:true}).click();
   if(['Aprovar','Publicar','Pausar rodada','Assumir turma'].includes(name)||(name==='Entregar'&&step==='atividade')){
@@ -46,7 +54,26 @@ const link=name=>p.getByRole('link',{name,exact:true}).first().click();
 const summary=name=>p.locator('summary').filter({hasText:name}).first().click();
 const fill=(name,v)=>p.locator('input[name="'+name+'"]:visible').first().fill(v);
 const see=s=>p.getByText(s,{exact:false}).first().waitFor();
-const visit=async path=>{await p.goto(origin+path);await p.locator('h1').first().waitFor()};
+const visit=async path=>{
+  const classResponse=identities.has(p)&&/^\/(turmas|professor)(?:[/?]|$)/.test(path)?
+    p.waitForResponse(response=>new URL(response.url()).pathname==='/api/classes'&&response.request().method()==='GET'&&response.ok()):undefined;
+  if(p.url().startsWith(origin+'/'))await p.evaluate(path=>{
+    history.pushState({usr:null,key:Math.random().toString(36),idx:(history.state?.idx??0)+1},'',path);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  },path);
+  else await p.goto(origin+path);
+  if(classResponse)await classResponse;
+  await p.locator('h1').first().waitFor();
+};
+// Bearer sessions are memory-only. A full browser reload requires another sign-in.
+async function reloadAuthenticated(){
+  const url=new URL(p.url()),target=url.pathname+url.search+url.hash;
+  await p.reload();
+  const identity=identities.get(p);
+  assert.ok(identity,'Conta de teste para recarga');
+  await visit('/conta');await fill('username',identity);await fill('password',password);await click('Entrar');
+  await see('Minha conta');await visit(target);
+}
 async function capture(key,w,h){
   await p.setViewportSize({width:w,height:h});
   await p.evaluate(()=>document.fonts.ready);
@@ -70,7 +97,7 @@ async function frame(key){
 }
 async function account(i){
   step='cadastro '+i;
-  p=await browser.newPage({viewport:{width:1440,height:900}});
+  p=await newPage({viewport:{width:1440,height:900}});
   p.setDefaultTimeout(6000);
   p.on('dialog',dialog=>dialog.accept());
   await visit('/conta');
@@ -82,6 +109,7 @@ async function account(i){
   if(!i)await owner.query("update judoquiz_accounts set role='admin' where username=$1 and email=$2",[names[i],names[i]+'@example.test']);
   await fill('username',names[i]);await fill('password',password);await click('Entrar');
   await see('Minha conta');
+  identities.set(p,names[i]);
   if(i===1||i===3){
     await summary('Papéis e acessos');
     for(const [k,v] of Object.entries({name:'Teste Sintético',academy:'Dojô',grade:'Roxa',reason:'Ensino'}))await fill(k,v);
@@ -91,7 +119,7 @@ async function account(i){
 }
 try{
   step='visitante';
-  p=await browser.newPage();
+  p=await newPage();
   p.setDefaultTimeout(9000);
   await visit('/');await see('Prepare-se para a próxima faixa');await pair('inicio',900,1003);
   await link('Como funciona');await pair('funcionamento',900,844);
@@ -141,13 +169,13 @@ try{
   const avatar=p.locator('.account-link .avatar img');
   await avatar.waitFor();
   assert.equal(await avatar.getAttribute('src'),profilePhoto);
-  await p.reload();await see('Salvar perfil de estudo');
+  await reloadAuthenticated();await see('Salvar perfil de estudo');
   assert.equal(await p.locator('input[name=physical]').inputValue(),'Azul');
   assert.equal(await profilePreview.getAttribute('src'),profilePhoto);
   assert.equal(await avatar.getAttribute('src'),profilePhoto);
   await click('Remover imagem');await click('Salvar perfil de estudo');await see('Dados atualizados.');
   await avatar.waitFor({state:'detached'});
-  await p.reload();await see('Salvar perfil de estudo');
+  await reloadAuthenticated();await see('Salvar perfil de estudo');
   assert.equal(await profilePreview.count(),0);
   await frame('ALU03');
   await visit('/conta');await summary('Papéis e acessos');await frame('ALU06');
@@ -210,7 +238,7 @@ try{
   await classThumbnail.waitFor();
   assert.equal(await classThumbnail.getAttribute('src'),classPhoto);
   assert.equal(await classSummary.evaluate(e=>e.parentElement.open),false);
-  await p.reload();await classThumbnail.waitFor();
+  await reloadAuthenticated();await classThumbnail.waitFor();
   assert.equal(await classThumbnail.getAttribute('src'),classPhoto);
   await visit('/professor');
   const teacherThumbnail=p.getByRole('link',{name:'Turma azul',exact:true}).locator('img.class-photo');
@@ -222,7 +250,7 @@ try{
   await p.getByRole('button',{name:'Remover imagem',exact:true}).last().click();
   await click('Salvar turma');await see('Dados atualizados.');
   await classThumbnail.waitFor({state:'detached'});
-  await p.reload();await summary('Turma azul');
+  await reloadAuthenticated();await summary('Turma azul');
   await summary('Código e link');const code=await p.locator('a[href*="codigo="]').getAttribute('href');
   step='permissões';
   await summary('Convidar auxiliar');await fill('user',names[3]);await click('Enviar convite');
@@ -235,7 +263,7 @@ try{
   await p.getByLabel('Ver respostas individuais').check();
   await click('Salvar permissões');await click('Confirmar');
   await p.waitForURL('**/turmas?turma=*');await see('Minhas turmas');
-  await p.reload();await summary(names[3]);await link('Permissões de '+names[3]);
+  await reloadAuthenticated();await summary(names[3]);await link('Permissões de '+names[3]);
   await see('Salvar permissões');assert.ok(await p.getByLabel('Ver respostas individuais').isChecked());
   step='matrícula';
   p=student;await visit('/turmas');await summary('Entrar com código');await frame('TUR02');
@@ -258,7 +286,7 @@ try{
   await see('Sair da atividade?');
   await click('Cancelar');
   await p.locator('.option').first().click();await click('Entregar');await see('Atividade entregue');
-  await p.reload();await see('Atividade entregue');
+  await reloadAuthenticated();await see('Atividade entregue');
   await frame('ATV04');
   step='notas';
   p=teacher;await visit('/turmas');await summary('Turma azul');await summary('Avaliação azul');await see('Nota considerada');
@@ -268,15 +296,15 @@ try{
   await capture('entregas',1440,949);await capture('entregas',390,1129);
   await link(names[2]);await see('Nota considerada');await pair('aluno',900,844);
   await link('Tentativa 1');await see('Resposta do aluno');await pair('tentativa',900,942);
-  await p.reload();await see('Resposta do aluno');
+  await reloadAuthenticated();await see('Resposta do aluno');
   await link('Voltar às entregas');await link('Entregas pendentes');await see('Nenhum participante');
   await frame('REL05');
   step='oficial';
   p=student;await visit('/conta');await link('Simulado da minha faixa');
   await p.locator('.availability button:enabled').waitFor();await frame('EST04');
   await p.locator('.availability button').click();await p.locator('.option').first().click();await click('Pausar rodada');
-  await see('Retomar simulado');await pair('retomada',900,931);await p.reload();await p.getByRole('button',{name:/Retomar simulado/}).click();
-  await see('Questão 2 de 7');await p.reload();await see('Questão 2 de 7');
+  await see('Retomar simulado');await pair('retomada',900,931);await reloadAuthenticated();await p.getByRole('button',{name:/Retomar simulado/}).click();
+  await see('Questão 2 de 7');await reloadAuthenticated();await see('Questão 2 de 7');
   for(let i=2;i<=7;i++){await p.locator('.option').first().click();await click(i===7?'Entregar':'Próxima questão')}
   await see('Resultado do simulado');
   await frame('RES01');
@@ -321,7 +349,7 @@ try{
   await capture('historico',390,1039);
   await capture('historico',1440,931);
   await click('Ver tentativas (1)');
-  await p.reload();
+  await reloadAuthenticated();
   await see('Avaliação azul');
   assert.equal(await p.locator('.account-history li').count(),1);
   console.log('Fluxos V1 verificados no Chrome');

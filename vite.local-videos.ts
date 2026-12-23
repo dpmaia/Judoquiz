@@ -12,7 +12,7 @@ function byteRange(range: string | undefined, size: number): [number, number] | 
   return start <= end ? [start, end] : null;
 }
 
-export function localVideos(): Plugin {
+export function localVideos(approved?:readonly string[]): Plugin {
   const files = new Map<string, { path: string; type: string }>();
 
   function serve(req: IncomingMessage, res: ServerResponse, next: () => void) {
@@ -52,7 +52,12 @@ export function localVideos(): Plugin {
     name: 'judo-local-videos',
     config({ root = process.cwd(), publicDir = 'public' }, { mode }) {
       const paths: Record<string, string> = Object.create(null);
-      if (mode !== 'test' && publicDir !== false) {
+      if(approved){
+        for(const path of approved){
+          const id=/^videos\/([A-Za-z0-9_-]{11})\.(mp4|webm)$/.exec(path)?.[1];
+          if(id)paths[id]=path;
+        }
+      }else if (mode !== 'test' && publicDir !== false) {
         const published = resolve(root, publicDir, 'videos');
         if (existsSync(published)) {
           for (const file of readdirSync(published, { withFileTypes: true })) {
@@ -64,7 +69,7 @@ export function localVideos(): Plugin {
       }
 
       const dir = resolve(root, 'Videos');
-      if (mode !== 'github-pages' && mode !== 'test' && existsSync(dir)) {
+      if (!approved && mode !== 'github-pages' && mode !== 'test' && existsSync(dir)) {
         for (const file of readdirSync(dir, { withFileTypes: true })) {
           if (!file.isFile()) continue;
           const match = /_([A-Za-z0-9_-]{11})\.(webm|mp4|mkv)$/i.exec(file.name);

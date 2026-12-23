@@ -1,8 +1,8 @@
 import {createApp} from './app';
-import {recoveryDelivery} from './delivery';
+import {budgetedDelivery,recoveryDelivery} from './delivery';
 import {connect} from './db';
 
-import {remote,production,developmentUrl,productionUrl,verifyTarget} from './target';
+import {remote,production,developmentUrl,productionUrl,verifyTarget,renderClientIpHeader} from './target';
 import {expire} from './attempts';
 import type {Pool} from 'pg';
 
@@ -23,7 +23,8 @@ try {
     if(target.branch)throw Error('Para Neon use o modo explícito de desenvolvimento ou produção.');
   }
   if (production) {
-    const {rows:[schema]} = await db.query(`select to_regclass('public.jq_editorial') is not null as ready`);
+    const {rows:[schema]} = await db.query(`select to_regclass('public.jq_email_verify') is not null
+      and to_regprocedure('public.jq_reserve_email_delivery()') is not null as ready`);
     if (!schema.ready) throw Error('Aplique as migrações antes de iniciar a API de produção.');
   }
   // Sleep until the earliest possible expiry so an idle branch can suspend.
@@ -48,11 +49,11 @@ try {
       if(delay!==null)timer=setTimeout(schedule,delay).unref();
     }
   }
-  const app=createApp(db,origin,recoveryDelivery({
+  const app=createApp(db,origin,budgetedDelivery(db,recoveryDelivery({
     JUDOQUIZ_RESEND_KEY:process.env.JUDOQUIZ_RESEND_KEY,
     JUDOQUIZ_EMAIL_FROM:process.env.JUDOQUIZ_EMAIL_FROM
-  }));
-  if (production) app.set('trust proxy', 1);
+  })),production);
+  if (production) app.set('clientIpHeader',renderClientIpHeader(process.env.API_CLIENT_IP_HEADER));
   const server = app.listen(port, host, () => {
     void schedule();
     console.log(`API disponível em ${host}:${port}.`);

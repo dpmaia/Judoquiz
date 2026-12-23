@@ -3,9 +3,11 @@ import type {Pool} from 'pg';
 import type {Account, Question} from '../src/domain';
 import {applyScore} from '../src/progression';
 import {drawQuestions,eligible,questionMedia} from '../src/quiz';
-import {authenticate} from './accounts';
+import {authenticate,reauthorize} from './accounts';
 import {transaction} from './db';
 import {HttpError, object, simulation, uuid} from './validation';
+import {accountLimit} from './limits';
+import {manifest,approvedSource} from '../scripts/release-policy';
 
 import type {PoolClient} from 'pg';
 import {questions} from '../src/content';
@@ -53,13 +55,16 @@ type Row = Record<string,any>;
 export function openView(row:Row){
   return {id:row.id,config:row.config,questions:visible(row.deck),answers:row.answers,deadline:row.deadline};
 }
+export const reviewLockedSQL=`case when coalesce(t.config->>'activity','')='' then false
+  when t.config->>'review'='never' then true
+  when t.config->>'review'='close' and a.status='published' then coalesce((t.config->>'end')::timestamptz>clock_timestamp(),false)
+  else false end`;
 function view(row:Row){
-  const {result,deck,feedback,config}=row;
-  const locked=config.activity && (config.review==='never'||(config.review==='close' && row.status==='published' && Date.parse(config.end)>row.server_time.getTime()));
-  if(locked)return {...result,responses:[],locked:true,feedback};
+  const {result,deck,feedback}=row;
+  if(row.review_locked)return {...result,responses:[],locked:true,feedback};
   return {...result,deck:deck.map(({license:_license,...q}:Question)=>q.mediaId?{...q,clip:playback(q)}:q),feedback};
 }
-const joined='select t.*,a.status,clock_timestamp() as server_time from judoquiz_attempts t left join jq_activities a on a.id=t.activity_id ';
+const joined=`select t.*,a.status,clock_timestamp() as server_time,${reviewLockedSQL} as review_locked from judoquiz_attempts t left join jq_activities a on a.id=t.activity_id `;
 export async function finalize(db:PoolClient,accountId:string,id:string,body?:unknown,force=false){
   const {rows:[account]}=await db.query('select score,grade_id from judoquiz_accounts where id=$1 for update',[accountId]);
   const {rows:[row]}=await db.query(joined+'where t.id=$1 and t.account_id=$2 for update of t',[id,accountId]);
@@ -87,14 +92,20 @@ export async function expire(pool:Pool,only?:string){
   const {rows}=await pool.query('select account_id,id from judoquiz_attempts where ($1::uuid is null or account_id=$1) and completed_at is null and deadline<=now() order by deadline limit 100',[only]);
   for(const row of rows)await transaction(pool,db=>finalize(db,row.account_id,row.id));
 }
-export function attemptRoutes(pool:Pool){
+export function attemptRoutes(pool:Pool,publicRelease=false){
   const routes=Router();
+  const assets=publicRelease?manifest().approved:undefined;
   routes.get('/illustrations/:index',(req,res)=>{
     const path=questions[Number(req.params.index)]?.imagePath;
     if(!path)throw new HttpError(404,'Imagem indisponível.');
+    if(assets){
+      const approved=assets.find(item=>item.path===path.slice(1));
+      if(!approved)throw new HttpError(404,'Imagem indisponível.');
+      res.type(path.slice(path.lastIndexOf('.'))).send(approvedSource(process.cwd(),approved));return;
+    }
     res.sendFile(path.slice(1),{root:'public'});
   });
-  routes.use('/attempts',authenticate(pool));
+  routes.use('/attempts',authenticate(pool),accountLimit());
   routes.post('/attempts/availability',async(req,res)=>{
     const config=simulation(req.body);
     const bank=await transaction(pool,catalog);
@@ -104,8 +115,8 @@ export function attemptRoutes(pool:Pool){
     const config=simulation(req.body);
     const {id}=res.locals.account as Account;
     const attempt=await transaction(pool,async db=>{
-      const {rows:[user]}=await db.query('select grade_id from judoquiz_accounts where id=$1 for update',[id]);
-      const official=config.mode==='simulado'&&user.grade_id===config.gradeId;
+      const user=await reauthorize(db,req,id,{lock:'update'});
+      const official=config.mode==='simulado'&&user.gradeId===config.gradeId;
       if(official&&(config.categories.length||!config.cumulative))throw new HttpError(400,'O simulado oficial inclui todo o conteúdo obrigatório.');
       const {rows}=await db.query("select config from judoquiz_attempts where account_id=$1 and completed_at is null and activity_id is null limit 100",[id]);
       if(rows.length>=100||official&&rows.some(r=>r.config.official))throw new HttpError(409,'Retome a rodada aberta na sua conta.');
@@ -128,6 +139,7 @@ export function attemptRoutes(pool:Pool){
     if(!uuid(id))throw new HttpError(400,'Tentativa inválida.');
     const result=await transaction(pool,async db=>{
       const user=res.locals.account.id;
+      await reauthorize(db,req,user,{lock:'update'});
       if(await finalize(db,user,id))return null;
       const {rows:[r]}=await db.query('select * from judoquiz_attempts where id=$1',[id]);
       if(pause&&r.config.activity&&!r.config.pause)throw new HttpError(403,'Pausa indisponível.');
@@ -160,7 +172,10 @@ export function attemptRoutes(pool:Pool){
   });
   routes.post('/attempts/:id/finish',async(req,res)=>{
     if(!uuid(req.params.id))throw new HttpError(404,'Simulado não encontrado.');
-    res.json(await transaction(pool,db=>finalize(db,res.locals.account.id,req.params.id,req.body??{})));
+    res.json(await transaction(pool,async db=>{
+      await reauthorize(db,req,res.locals.account.id,{lock:'update'});
+      return finalize(db,res.locals.account.id,req.params.id,req.body??{});
+    }));
   });
   return routes;
 }
