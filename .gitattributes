@@ -1,0 +1,3 @@
+# The release manifest authenticates the raw bytes of every public asset.
+# Keep those bytes identical on Windows, Linux and GitHub Pages.
+public/** -text
