@@ -7,10 +7,29 @@ import {accountRoutes,type Delivery} from './accounts';
 import {attemptRoutes} from './attempts';
 import {visitorPractice} from './practice';
 import {HttpError} from './validation';
+import {rateLimit} from 'express-rate-limit';
+import {apiRequestsPerMinute,requestIpKey} from './limits';
 
-export function createApp(pool: Pool, frontendOrigin: string,deliver?:Delivery) {
+export function createApp(pool: Pool, frontendOrigin: string,deliver?:Delivery,publicRelease=false) {
   const app = express();
   app.disable('x-powered-by');
+  app.use((_req,res,next)=>{
+    res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
+      'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"});
+    next();
+  });
+  let windowStart=Date.now(),limited=0,unavailable=0;
+  app.use((_req,res,next)=>{
+    res.once('finish',()=>{
+      if(Date.now()-windowStart>=60_000){
+        if(limited||unavailable)console.warn('API: respostas de limite/indisponibilidade no intervalo.',{limited,unavailable});
+        windowStart=Date.now();limited=0;unavailable=0;
+      }
+      if(res.statusCode===429)limited++;
+      if(res.statusCode===503)unavailable++;
+    });
+    next();
+  });
   app.get('/healthz', (_req, res) => res.set('Cache-Control', 'no-store').sendStatus(200));
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -23,7 +42,13 @@ export function createApp(pool: Pool, frontendOrigin: string,deliver?:Delivery) 
     }
     next();
   });
-  app.use('/api', express.json({limit: '24kb'}), accountRoutes(pool,deliver), visitorPractice(pool),attemptRoutes(pool),classroom(pool),administration(pool));
+  // Bound requests from each IP before parsing a body or looking up a session.
+  // The account-specific and sensitive-route limits remain in effect.
+  app.use('/api',rateLimit({
+    windowMs:60_000,limit:apiRequestsPerMinute,standardHeaders:'draft-8',legacyHeaders:false,
+    keyGenerator:requestIpKey,
+    message:{error:'Muitas solicitações. Tente novamente em um minuto.'}
+  }),express.json({limit: '24kb'}),accountRoutes(pool,deliver),visitorPractice(pool),attemptRoutes(pool,publicRelease),classroom(pool),administration(pool));
   app.use((_req, _res, next) => next(new HttpError(404, 'Rota não encontrada.')));
   const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof HttpError) {

@@ -59,7 +59,7 @@ Cadastre a conta pela interface. Se ainda não houver administrador na branch Ne
 node --import tsx server/manage.ts promote SEU_USUARIO --neon-dev
 ```
 
-Atualize a página da conta. As concessões seguintes exigem autorização de outro administrador no painel e justificativa.
+Entre novamente na conta após a promoção, que revoga as sessões anteriores. As concessões seguintes exigem autorização de outro administrador no painel e justificativa.
 
 ### Estudo sem API
 
@@ -78,9 +78,9 @@ O backend usa Node.js, TypeScript, Express e o driver `pg`, com até cinco conex
 
 ### Frontend e API hospedada
 
-O piloto usa o Pages para a interface, Render Free para a API e um projeto Neon Free dedicado, `judoquiz-pages-piloto`. A branch do banco é `pages-piloto`. O [Blueprint](render.yaml) define o plano Free, a região Ohio e a origem do frontend. A primeira chamada após 15 minutos de inatividade pode levar cerca de um minuto. Rodadas de visitantes em andamento ficam na memória da API. Os resultados de usuários autenticados persistem no Neon. [Limites do Render Free](https://render.com/docs/free)
+O piloto usa o Pages para a interface, Render Free para a API e um projeto Neon Free dedicado, `judoquiz-pages-piloto`. A branch do banco é `pages-piloto`. O [Blueprint](render.yaml) define o plano Free, a região Ohio, deploy manual e a origem planejada `https://judoquiz.com.br`. A primeira chamada após 15 minutos de inatividade pode levar cerca de um minuto. Rodadas de visitantes em andamento ficam na memória da API. Os resultados de usuários autenticados persistem no Neon. [Limites do Render Free](https://render.com/docs/free)
 
-1. Para atualizar o esquema, use a credencial do migrador em um terminal autorizado. A configuração do piloto nesta máquina usa arquivos ignorados pelo Git.
+1. Antes de atualizar o esquema em produção, confirme o backup, a recuperação isolada e a janela de manutenção. Desabilite o deploy automático da API e mantenha a aprovação manual do Pages. Use a credencial do migrador em um terminal autorizado. A configuração do piloto nesta máquina usa arquivos ignorados pelo Git.
 
    ```powershell
    $env:NEON_PRODUCTION_BRANCH_ID='br-green-voice-bn02hl7s'
@@ -91,12 +91,12 @@ O piloto usa o Pages para a interface, Render Free para a API e um projeto Neon 
    ```
 
 2. Configure o Web Service conforme o Blueprint, com a conexão de `judoquiz_app` em `DATABASE_URL`. O processo confere branch, banco, TLS e privilégios na inicialização. Verifique HTTP 200 em `/healthz`.
-3. No repositório GitHub, abra **Settings → Secrets and variables → Actions → Variables** e defina `VITE_API_URL` como a origem HTTPS do Render, sem `/api`. Execute **Publicar no GitHub Pages** na `main` para incorporar o endereço ao frontend.
+3. No repositório GitHub, abra **Settings → Secrets and variables → Actions → Variables** e defina `VITE_API_URL` como a origem HTTPS do Render, sem `/api`. Após concluir os critérios de liberação do manifesto, selecione o modo `connected` em **Publicar no GitHub Pages** para incorporar o endereço ao frontend.
 4. Acesse o Pages, cadastre uma conta, conclua um simulado e abra o histórico em outra sessão com a mesma conta. Para conceder o primeiro acesso administrativo, use `pnpm db:promote:production SEU_USUARIO` no ambiente do migrador depois do cadastro. Para enviar códigos de recuperação, siga a [configuração de e-mail](#recuperação-de-senha).
 
 ### Contas e pontuação
 
-- `POST /api/accounts`, `POST /api/sessions`, `DELETE /api/sessions/current` e `GET/PATCH/DELETE /api/me` atendem cadastro, sessão e perfil. O login devolve um token Bearer com validade de sete dias. Alterações de perfil e exclusão exigem a senha atual.
+- `POST /api/accounts`, `POST /api/sessions`, `DELETE /api/sessions/current` e `GET/PATCH/DELETE /api/me` atendem cadastro, sessão e perfil. O login devolve um token Bearer mantido apenas na memória do navegador, válido por oito horas para contas comuns ou uma hora para administradores. Recarregar a página exige entrar novamente. Alterações de perfil e exclusão exigem a senha atual. A confirmação de logout remoto depende da resposta da API.
 - `POST /api/attempts` inicia o simulado autenticado. Envie `{answers: [{questionId, selected}]}` a `POST /api/attempts/:id/finish`. Use `GET /api/attempts` para as 100 finalizações mais recentes e `GET /api/attempts/:id` para uma tentativa própria. O servidor guarda o baralho usado na tentativa e devolve o resultado já gravado em reenvios.
 - `GET /api/admin/accounts` lista contas para administradores. O painel de gestão em `/gestao` usa `GET /api/manage` e `POST /api/manage`. O diretório administrativo omite saldo e faixa virtual.
 - D02 substitui os valores provisórios. Cada acerto vale 10 e cada erro desconta 15. O saldo tem piso zero. Em `src/progression.ts` cada faixa tem um valor de entrada e outro para permanecer. O simulado oficial sorteia o programa obrigatório cumulativo da faixa vigente, sem filtros. Branca usa o primeiro conjunto Branca/Cinza. A elegibilidade é conferida na abertura e na entrega. Treinos, outras faixas e atividades docentes ficam no histórico sem movimentar o saldo.
@@ -122,6 +122,8 @@ A 002 cria perfis, permissões e turmas, registra as autorizações docentes, as
 
 A 003 adiciona a função restrita de concessão e revogação administrativa, a justificativa na auditoria, os rascunhos editoriais e o tratamento dos relatos de erro. Alterar o acesso administrativo ou suspender uma conta encerra as sessões afetadas. O papel da API continua sem permissão direta de atualização da coluna de papel administrativo.
 
+A 004 acrescenta confirmação de e-mail e um endereço pendente para alterações de perfil. Contas existentes precisam confirmar o endereço antes de habilitar a recuperação. Durante o corte, sessões e códigos de recuperação antigos são revogados, preservando histórico, pontuação, contas e vínculos. A 005 reserva um orçamento global de envios no PostgreSQL, compartilhado por todas as instâncias da API. Valide a atualização em banco descartável antes de aplicá-la no destino autorizado. Na entrada pública atual do Render, configure `API_CLIENT_IP_HEADER=cf-connecting-ip`: os limitadores usam esse endereço validado pelo edge e ignoram `X-Forwarded-For`. Na ausência de um endereço válido, usam o endereço do socket. Solicitações privadas da rede do Render exigirão reavaliar a confiança de origem antes de adicionar outros serviços.
+
 O migrador aplica os scripts e registra os nomes numa única transação com trava consultiva. Se falhar, corrija a causa e repita no mesmo destino verificado. Para recuperar após uma migração confirmada, restaure primeiro em outra branch ou cópia local a partir do backup anterior, compare as linhas de histórico e prepare uma migração corretiva. Não remova registros de controle para forçar reexecução.
 
 A API salva cada resposta antes de avançar. Na tela ativa o cliente envia presença a cada 30 s. Pausar registra a interrupção imediatamente. Depois de 90 s sem presença, considera-se interrompida a partir da última presença mais 90 s. No simulado oficial da faixa vigente, a primeira interrupção fixa o limite de 24 horas. O estudo livre não recebe esse limite. A API agenda o vencimento mais próximo e verifica pendências também ao iniciar. Se ficar desligada, regulariza ao voltar. Uma nova entrega vencida só usa respostas já salvas. Saldo e resultado usam a mesma transação com bloqueio por conta. A atividade de turma usa o menor prazo entre duração e término. Pausar uma atividade permite sair com o relógio correndo. Saída, remoção e encerramento concluem as abertas com respostas registradas. A exclusão de turma mantém as versões nas tentativas dos alunos.
@@ -133,11 +135,10 @@ A API salva cada resposta antes de avançar. Na tela ativa o cliente envia prese
 ```powershell
 pnpm test
 pnpm build
-pnpm build:pages
 pnpm test:connected
 ```
 
-O teste `test:connected` compila em memória os modos normal e Pages com API e verifica se os módulos de questões e as explicações ficaram fora do pacote do navegador.
+O teste `test:connected` gera artefatos temporários dos modos normal e Pages conectados e do Pages independente. Confere os módulos e explicações do banco, a ausência do script experimental e o manifesto de distribuição. O build normal local permite API de loopback ou ausência de API. O Pages exige a escolha explícita de release (veja abaixo).
 
 ### Integração com Neon
 
@@ -183,13 +184,15 @@ pnpm test:offline
 
 O roteiro lê [as dimensões do Figma](test/figma-v1.json), confere 202 pares e percorre uma seleção de telas. Gera capturas e o índice local em `output/playwright/v1/index.html` a partir da [matriz de cobertura](COBERTURA-V1.md). Para reconstruir só o índice, use `node test/visual-index.mjs`.
 
-Execute `pnpm test:offline` depois de gerar o índice. O teste compila uma cópia temporária sem API, bloqueia requisições externas da página de estudo e verifica navegação por hash, correção, revisão, recarga e o índice visual. Para gerar a versão independente em `dist`, use `pnpm build:pages` no terminal configurado para [estudo sem API](#estudo-sem-api).
+Execute `pnpm test:offline` depois de gerar o índice. O teste compila uma cópia temporária local sem API, bloqueia requisições externas da página de estudo e verifica navegação por hash, correção, revisão, recarga e o índice visual. Para gerar a versão independente local, use `pnpm build` no terminal configurado para [estudo sem API](#estudo-sem-api). Para testar o artefato independente de distribuição, defina também `$env:JUDOQUIZ_RELEASE_MODE='independent'` antes de executar `pnpm build:pages`.
 
 ## Recuperação de senha
 
 `server/delivery.ts` implementa a [API de envio do Resend](https://resend.com/docs/api-reference/emails/send-email). É opcional. Use um endereço de domínio verificado em `JUDOQUIZ_EMAIL_FROM` e uma chave com permissão de envio em `JUDOQUIZ_RESEND_KEY`. Injete ambas exclusivamente no ambiente do processo da API antes de iniciá-la. O script de desenvolvimento não carrega essas duas configurações automaticamente de um arquivo. Não use o prefixo do Vite. Não inclua os valores em comandos, logs, commits ou capturas.
 
-Sem configuração, a recuperação responde 503. Uma configuração incompleta impede a inicialização. Um pedido válido gera código de uso único por 30 minutos. O banco guarda o resumo criptográfico. O código é invalidado se o envio falhar. A resposta é genérica para não confirmar se uma conta existe. O teste do transporte usa HTTP em loopback. A integração com PostgreSQL verifica uso único. Nenhuma mensagem externa foi enviada. A confirmação de entrega em caixa postal depende de credenciais, remetente e destinatário autorizados.
+O domínio de envio dedicado planejado é `notify.judoquiz.com.br`. Use uma chave com acesso somente de envio, restrita a esse domínio. A migração 005 protege o plano Free com janelas móveis de 10 tentativas por segundo, 100 por 24 horas e 3.000 por 31 dias. A reserva é feita no PostgreSQL antes de chamar o provedor e continua contabilizada se a entrega falhar. O registro contém apenas o instante da reserva, sem destinatários ou códigos de verificação.
+
+Sem configuração, a recuperação e a solicitação de confirmação respondem 503. Uma configuração incompleta impede a inicialização. Antes de habilitar recuperação, o usuário confirma o endereço em Minha conta → Segurança. Ao alterar o e-mail, o novo endereço permanece pendente até confirmação e a recuperação fica suspensa. Um pedido válido gera código de uso único por 30 minutos; o banco guarda apenas o resumo criptográfico. Troca de senha/e-mail e suspensão invalidam códigos anteriores. A resposta de recuperação é genérica e o envio ocorre fora da resposta HTTP. Existem limites de IP, conta e endereço no processo da API; para múltiplas instâncias, configure mecanismo compartilhado antes de ampliar a escala. A confirmação real de entrega exige credenciais, remetente e destinatário autorizados.
 
 ## Gestão, mídia e relatórios
 
@@ -199,21 +202,24 @@ Sem configuração, a recuperação responde 503. Uma configuração incompleta 
 
 ## Preparar publicação no GitHub Pages
 
-O Pages exibe a V1 mesmo quando a variável de Actions `VITE_API_URL` está vazia. Nesse caso, publica o [modo visitante sem API](#estudo-sem-api). Para habilitar contas e turmas, configure a origem HTTPS da API e execute o fluxo de publicação novamente.
+O workflow exige a seleção explícita de `connected` ou `independent`. No modo conectado, a variável de Actions `VITE_API_URL` deve conter uma origem HTTPS válida, sem caminho, parâmetros ou barra final. No modo independente, a URL deve estar vazia; o catálogo e o gabarito ficam no pacote por definição. A V1 é formativa: a proteção da revisão e da pontuação não garante ineditismo de questões compartilhadas com estudo público.
 
-O projeto está configurado para o repositório `dpmaia/Judoquiz`, cujo endereço será `https://dpmaia.github.io/Judoquiz/`. A compilação de publicação usa `/Judoquiz/` como caminho base, mantém a navegação por `#` para que as páginas internas funcionem no Pages e ajusta os caminhos das imagens locais. O desenvolvimento local continua usando os endereços normais.
+O manifesto `release-assets.json` registra a decisão de distribuição, os ativos aprovados (caminho, SHA-256 e referência de autorização), excluídos (caminho e justificativa) e pendentes. Em 23/12/2026, o responsável pelo Judô Quiz aprovou os 125 arquivos públicos, incluindo os 112 vídeos, todos identificados por hash. O build de distribuição copia somente ativos aprovados e o workflow bloqueia upload/publicação enquanto `readyForDistribution` não estiver aprovado, houver pendências ou o inventário divergir de `public/`. A publicação do site ainda depende das demais verificações de liberação e de decisão explícita de publicação.
+
+O projeto está configurado para o repositório `dpmaia/Judoquiz`. O piloto usa `https://dpmaia.github.io/Judoquiz/` e a publicação planejada usa `https://judoquiz.com.br/`. A compilação aceita `/Judoquiz/` para o piloto ou `/` para o domínio próprio, mantém a navegação por `#` nos dois destinos do Pages e ajusta os caminhos dos arquivos locais. O desenvolvimento local continua usando os endereços normais.
 
 O fluxo em `.github/workflows/deploy-pages.yml` é **manual**: enviar alterações para o GitHub não publica o protótipo automaticamente. Quando o conteúdo e os vídeos estiverem prontos para distribuição:
 
-1. Envie estas alterações para a branch padrão do repositório.
-2. Em **Settings → Pages → Build and deployment → Source**, selecione **GitHub Actions**.
-3. Em **Actions → Publicar no GitHub Pages**, escolha **Run workflow**.
+1. Submeta as alterações por pull request para a branch `main`. O workflow **Verificar segurança e build** valida a integração sem publicação.
+2. Com autorização de release, configure DNS e o domínio próprio no Pages e confirme HTTPS. A origem do frontend no Render deve corresponder ao domínio escolhido.
+3. Em **Settings → Pages → Build and deployment → Source**, selecione **GitHub Actions**.
+4. Em **Actions → Publicar no GitHub Pages**, escolha **Run workflow**, informe o modo e o caminho base correspondentes ao domínio e aprove o ambiente `github-pages` após validar o artefato.
 
-O fluxo instala as dependências a partir de `pnpm-lock.yaml`, roda os testes, compila e publica `dist`. Para conferir a compilação local do Pages, execute `pnpm build:pages`. Isso apenas cria arquivos em `dist`; não publica o site.
+O fluxo instala as dependências a partir de `pnpm-lock.yaml`, roda testes, compila e confere exatamente o `dist` antes de enviar o artefato. O job de publicação tem permissões próprias e depende da aprovação do build. Para conferir uma compilação local do Pages, defina `$env:JUDOQUIZ_RELEASE_MODE`, a `VITE_API_URL` correspondente ao modo e `$env:JUDOQUIZ_PAGES_BASE='/'` para o domínio próprio (ou `'/Judoquiz/'` para o piloto) antes de executar `pnpm build:pages` e `pnpm verify:release`. Esses comandos geram e inspecionam arquivos locais.
 
 ### Incluir vídeos na publicação
 
-Coloque os vídeos autorizados em `public/videos/` com o nome `ID_DO_YOUTUBE.mp4` ou `ID_DO_YOUTUBE.webm`. O build do Pages copia esses arquivos e o quiz os associa ao banco pelo identificador de 11 caracteres.
+Coloque os vídeos autorizados em `public/videos/` com o nome `ID_DO_YOUTUBE.mp4` ou `ID_DO_YOUTUBE.webm`. Cadastre no manifesto a aprovação de distribuição e o hash correspondente de cada arquivo. O build de release inclui esses arquivos aprovados e o quiz os associa ao banco pelo identificador de 11 caracteres. Vídeos sem aprovação ficam indisponíveis no release.
 
 Com FFmpeg instalado, rode `node scripts/prepare-pages-videos.mjs` para converter os originais numerados em `Videos/` para MP4 de 480p, dando preferência às cópias compatíveis em `Videos/.browser/`. Para preparar só um vídeo, acrescente o ID ao comando, por exemplo `node scripts/prepare-pages-videos.mjs yhu1mfy2vJ4`. As cópias são geradas em `public/videos/` e mantêm os tempos dos trechos. Inclua no commit os arquivos dessa pasta autorizados para distribuição.
 
@@ -266,6 +272,6 @@ O frontend e a API compartilham esse catálogo e a lógica de seleção em `src/
 
 Todas as faixas têm questões próprias, mas o quiz não substitui a demonstração física exigida no exame. O levantamento atualizado está em [REFERENCIAS_VISUAIS.md](REFERENCIAS_VISUAIS.md). A cobertura teórica e o mapeamento editorial de técnicas devem ser revisados por um professor da FMJ antes de apresentar o conteúdo como preparação validada. Os vídeos de técnicas proibidas assinaladas pela Judocon entram apenas no treino complementar de reconhecimento, sem instrução de execução.
 
-A sobreposição CSS ao player do YouTube é um **experimento temporário apenas para uso local e privado**. No simulado, ela permanece ligada quando configurada para o vídeo; no treino, pode ser ligada ou desligada. Os players não exibem os controles nativos. Use os botões do quiz para pausar e reiniciar. O player local mostra o trecho assim que o primeiro quadro está pronto. No YouTube, a tela de preparação cobre a busca do trecho. A sobreposição no YouTube pode contrariar as políticas da plataforma e não garante ocultação completa por todas as interfaces ou recursos de acessibilidade do player. Antes de distribuir, publicar ou usar versões editadas das demonstrações, revise as licenças e obtenha as autorizações necessárias. O projeto não deve ser publicado ou implantado com essa configuração experimental.
+A sobreposição CSS ao player do YouTube é um experimento apenas para uso local e privado. O build de distribuição exclui o player experimental e seu script externo. A política CSP da SPA de distribuição permite apenas scripts próprios. O player local mostra o trecho assim que o primeiro quadro está pronto e mantém pausa, reinício e máscara. O player informa a origem dos vídeos no Instituto Kodokan (Kodokan × IJF Academy), os direitos reservados e a ausência de afiliação do Judô Quiz com o Kodokan. A aprovação de distribuição do responsável está registrada no manifesto. A publicação permanece condicionada às verificações do ambiente hospedado.
 
-Para continuar: revisar as questões com um professor de judô, ajustar demonstrações que revelem o nome apesar da máscara e substituir o player experimental por vídeos próprios ou licenciados antes de preparar uma versão distribuível.
+Para continuar: revisar as questões com um professor de judô, ajustar demonstrações que revelem o nome apesar da máscara e concluir as verificações operacionais antes da publicação.

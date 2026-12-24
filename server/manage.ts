@@ -61,9 +61,10 @@ try {
         if (command === 'promote') {
           await db.query('lock table public.judoquiz_accounts in share row exclusive mode');
           const updated = await db.query(`update public.judoquiz_accounts set role = 'admin'
-            where username = $1 and not exists (select 1 from public.judoquiz_accounts where role = 'admin')`,
+            where username = $1 and not exists (select 1 from public.judoquiz_accounts where role = 'admin') returning id`,
             [username(argument)]);
           if (!updated.rowCount) throw new Error('Conta inexistente ou administrador já cadastrado.');
+          await db.query('delete from public.judoquiz_sessions where account_id=$1',[updated.rows[0].id]);
           return;
         }
         await db.query('create table if not exists public.judoquiz_migrations (name text primary key)');

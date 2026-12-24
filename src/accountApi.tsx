@@ -36,6 +36,7 @@ export async function api<T>(path: string, token?: string | null, method = 'GET'
 const Session = createContext({
   token: null as string | null, account: null as Account | null, checking: false, error: '',
   signIn: (_token: string, _account: Account) => {}, signOut: () => {},
+  logout: async () => {}, logoutWarning:'',
   setAccount: (_account: Account) => {}, retry: () => {},
   setPhoto: (_accountId: string, _photo: string) => {},
 });
@@ -43,11 +44,13 @@ const Session = createContext({
 export const useAccount = () => useContext(Session);
 
 export function AccountProvider({children}: {children: ReactNode}) {
-  const [token, setToken] = useState(() => accountsEnabled ? sessionStorage.getItem(sessionKey) : null);
+  const [token, setToken] = useState<string|null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [checking, setChecking] = useState(Boolean(token));
   const [error, setError] = useState('');
+  const [logoutWarning,setLogoutWarning]=useState('');
   const [revision, setRevision] = useState(0);
+  useEffect(()=>{try{sessionStorage.removeItem(sessionKey)}catch{/* Storage may be disabled. */}},[]);
   useEffect(() => {
     if (!token) return;
     let active = true;
@@ -56,7 +59,6 @@ export function AccountProvider({children}: {children: ReactNode}) {
     }).catch((err: ApiError) => {
       if (!active) return;
       if (err.status === 401) {
-        sessionStorage.removeItem(sessionKey);
         setToken(null);
         setAccount(null);
       } else setError(err.message);
@@ -64,22 +66,27 @@ export function AccountProvider({children}: {children: ReactNode}) {
     return () => { active = false; };
   }, [token, revision]);
 
-  return <Session.Provider value={{token, account, checking, error, setAccount,
+  function clearSession(){
+    setToken(null);setAccount(null);setError('');setChecking(false);
+  }
+  return <Session.Provider value={{token, account, checking, error, setAccount,logoutWarning,
     setPhoto(accountId, photo) {
       setAccount(current => current?.id === accountId ? {...current, photo} : current);
     },
     signIn(nextToken, profile) {
-      sessionStorage.setItem(sessionKey, nextToken);
       setToken(nextToken);
       setAccount(profile);
       setError('');
+      setLogoutWarning('');
     },
     signOut() {
-      sessionStorage.removeItem(sessionKey);
-      setToken(null);
-      setAccount(null);
-      setError('');
-      setChecking(false);
+      clearSession();setLogoutWarning('');
+    },
+    async logout(){
+      let warning='';
+      try{if(token)await api('/sessions/current',token,'DELETE')}
+      catch{warning='Você saiu neste navegador, mas a revogação no servidor não foi confirmada. A sessão restante expira automaticamente.'}
+      finally{clearSession();setLogoutWarning(warning)}
     },
     retry() {
       setError('');

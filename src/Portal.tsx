@@ -3,7 +3,7 @@ import {OfficialBank,MediaLibrary} from './OfficialBank';
 import {confirmAction} from './confirmation';
 import {useEffect,useId,useState,type FormEvent,type ReactNode} from 'react';
 import {preparePhoto} from './photo';
-import {Link,Navigate,useNavigate,useParams} from 'react-router-dom';
+import {Link,Navigate,useNavigate,useParams,useLocation} from 'react-router-dom';
 import {accountsEnabled,api,useAccount} from './accountApi';
 import {grades,questions} from './content';
 import {type Attempt} from './domain';
@@ -76,17 +76,31 @@ function StudentHome(){
 export function LoginArt(){return <aside>{art}<h2>Seu estudo continua aqui</h2><p>O histórico pertence ao seu perfil. Apenas entregas de turma ficam disponíveis ao professor.</p></aside>}
 function usePanel(path:string){
   const {token}=useAccount();
+  const location=useLocation();
   const [data,set]=useState<Row>();
   const [error,fail]=useState('');
   const [notice,notify]=useState('');
   const [busy,wait]=useState(false);
   const [version,reload]=useState(0);
+  useEffect(()=>{set(undefined);fail('')},[token,path,location.key]);
   useEffect(()=>{
     if(!path||!token)return;
     let active=true;
-    api<Row>(path,token).then(d=>{if(active)set(d)}).catch(e=>{if(active)fail(e.message)});
+    async function load(){
+      const data=await api<Row>(path,token);
+      // Large directories use bounded server pages; retain the existing client filters.
+      let offset=0;
+      while(active&&typeof data.nextOffset==='number'&&data.nextOffset>offset){
+        offset=data.nextOffset;
+        const next=await api<Row>(path+'?offset='+offset,token);
+        for(const key of ['classes','users','reports'])if(Array.isArray(next[key]))data[key]=[...(data[key]??[]),...next[key]];
+        data.nextOffset=next.nextOffset;
+      }
+      if(active)set(data);
+    }
+    load().catch(e=>{if(active)fail(e.message)});
     return ()=>{active=false};
-  },[token,path,version]);
+  },[token,path,version,location.key]);
   const send:Send=async(url,body={},warning)=>{
     if(busy||warning&&!await confirmAction(warning))return;
     fail('');notify('');wait(true);
@@ -291,7 +305,7 @@ export function Profile({onImpact,teacher}:{teacher:boolean;onImpact:(rows:Row[]
     </>}</div>
 }
 export function Management(){
-  const {account,checking,signOut,token}=useAccount();
+  const {account,checking,logout}=useAccount();
   const {data,send,status}=usePanel(account?.role==='admin'?'/manage':'');
   const {input,search}=useSearch('Buscar questão');
   const {area}=useParams();
@@ -318,7 +332,7 @@ export function Management(){
     <RowLink to="/gestao/programa" title="Programa de graduação" hint="FMJ e faixas virtuais"/>
     <RowLink to="/gestao/registro" title="Registro de ações" hint="Últimas alterações administrativas"/>
     <button className="quiet" onClick={async()=>{
-      try{await api('/sessions/current',token,'DELETE')}finally{signOut();go('/conta',{replace:true})}
+      await logout();go('/conta',{replace:true});
     }}>Encerrar sessão</button>
   </>,'Acesso restrito · JudoQuiz','Acesso explícito','Somente administradores autorizados acessam este painel. '+data.metrics.classes+' turmas e '+data.metrics.attempts+' tentativas concluídas.');
   if(area==='programa')return panel(<>

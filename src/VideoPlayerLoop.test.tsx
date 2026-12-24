@@ -18,7 +18,7 @@ it('volta ao segundo configurado antes do fim e também se o player terminar', a
     getIframe: () => document.querySelector('.video-frame iframe') as HTMLIFrameElement,
     mute: vi.fn(), destroy: vi.fn(),
   } as YouTubePlayer;
-  const Player = vi.fn().mockImplementation((_element, options) => {
+  const Player = vi.fn().mockImplementation(function(_element, options) {
     onReady = options.events.onReady;
     onStateChange = options.events.onStateChange;
     return player;

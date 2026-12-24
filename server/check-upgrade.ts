@@ -23,10 +23,32 @@ try{
       insert into ${schema}.judoquiz_attempts(account_id,config,deck,result,completed_at) select id,'{}','[1]','{"score":1280}',now() from ${schema}.judoquiz_accounts`);
     await migrate('002_v1.sql');
     await migrate('003_administration.sql');
+    await migrate('004_account_security.sql');
+    await migrate('005_delivery_budget.sql');
+    const reserve=async()=> (await db.query<{allowed:boolean}>(`select ${schema}.jq_reserve_email_delivery() as allowed`)).rows[0].allowed;
+    const fillBudget=async(count:number,age:string)=>{
+      await db.query(`delete from ${schema}.jq_email_deliveries`);
+      await db.query(`insert into ${schema}.jq_email_deliveries(reserved_at)
+        select clock_timestamp()-$1::interval from generate_series(1,$2)`,[age,count]);
+    };
+    // Use a future fixture for the one-second case so slow test runners do
+    // not cross the threshold between insertion and reservation.
+    await fillBudget(10,'-1 minute');
+    assert.equal(await reserve(),false);
+    await fillBudget(100,'2 hours');
+    assert.equal(await reserve(),false);
+    await fillBudget(3000,'2 days');
+    assert.equal(await reserve(),false);
+    await fillBudget(1,'32 days');
+    assert.equal(await reserve(),true);
+    assert.equal((await db.query(`select 1 from ${schema}.jq_email_deliveries`)).rowCount,1);
     if(!legacy)await db.query(`insert into ${schema}.judoquiz_accounts(username,email,password_hash) values('teste','teste@example.test','synthetic')`);
     assert.equal((await db.query(`select 1 from ${schema}.jq_profiles`)).rowCount,1);
-    if(legacy)assert.equal((await db.query(`select 1 from ${schema}.judoquiz_accounts u join ${schema}.judoquiz_sessions s on u.id=s.account_id
-      join ${schema}.judoquiz_attempts t on t.account_id=u.id where score=1280 and grade_id='amarela' and result->>'score'='1280' and deck='[1]' and expires_at>now()`)).rowCount,1);
+    if(legacy){
+      assert.equal((await db.query(`select 1 from ${schema}.judoquiz_accounts u
+        join ${schema}.judoquiz_attempts t on t.account_id=u.id where score=1280 and grade_id='amarela' and result->>'score'='1280' and deck='[1]' and email_verified_at is null`)).rowCount,1);
+      assert.equal((await db.query(`select 1 from ${schema}.judoquiz_sessions`)).rowCount,0);
+    }
     console.log(legacy?'Atualização 001 com histórico verificada':'Instalação limpa verificada');
   }
 }finally{

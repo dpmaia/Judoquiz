@@ -249,6 +249,7 @@ legend { margin-bottom: 13px; padding: 0; }
 .video-curtain strong { color: var(--ink); font-size: 21px; font-weight: 600; line-height: 1.19; }
 .video-curtain span { font-size: 14px; }
 .video-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.video-attribution { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .mask-option { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; font-weight: 600; }
 .mask-option input { width: 21px; height: 21px; margin: 0; accent-color: var(--focus); }
 

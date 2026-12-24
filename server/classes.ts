@@ -1,12 +1,13 @@
-import {Router} from 'express';
+import {Router,type Request} from 'express';
 import {randomBytes} from 'node:crypto';
 import type {Pool,PoolClient} from 'pg';
-import {authenticate} from './accounts';
+import {authenticate,reauthorize} from './accounts';
 import {transaction} from './db';
 import {catalog,finalize,openView,visible} from './attempts';
 import {HttpError,object,uuid,username} from './validation';
 import {indexQuestions,shuffle,shuffleOptions} from '../src/quiz';
 import type {Question} from '../src/domain';
+import {accountLimit,pageOffset,pageSize} from './limits';
 
 export function requireAccess(ok:unknown):asserts ok {
   if(!ok)throw new HttpError(403,'Você não tem permissão para esta ação.');
@@ -28,7 +29,7 @@ export async function closeOpen(db:PoolClient,c:string,user?:string,activity?:st
   for(const r of rows)await finalize(db,r.account_id,r.id,undefined,true);
 }
 const code=()=>randomBytes(8).toString('hex');
-const teacher=async(db:PoolClient,id:string)=>!!(await db.query(`select 1 from jq_teacher t join judoquiz_accounts u on u.id=t.account_id where u.id=$1 and not suspended and status='approved'`,[id])).rowCount;
+const teacher=async(db:PoolClient,id:string,lock=false)=>!!(await db.query(`select 1 from jq_teacher t join judoquiz_accounts u on u.id=t.account_id where u.id=$1 and not suspended and status='approved'${lock?' for share of t,u':''}`,[id])).rowCount;
 const classFields=(v:unknown)=>{
   const b=object(v,['name','description','belts','image']);
   const image=b.image?field(b.image,16000):'';
@@ -39,11 +40,13 @@ const listing=`select c.*,u.username responsible,m.status,m.kind,m.rights,x.reci
  from jq_classes c join judoquiz_accounts u on u.id=c.owner
  left join jq_members m on m.class_id=c.id and m.account_id=$1
  left join jq_transfers x on x.class_id=c.id `;
-async function listClasses(db:PoolClient,id:string){
+async function listClasses(db:PoolClient,req:Request,id:string,offset:number){
   // Permissions and the rows they protect must come from the same snapshot.
   await db.query('set transaction isolation level repeatable read, read only');
+  await reauthorize(db,req,id,{lock:'none'});
   const staff=await teacher(db,id);
-  const {rows}=await db.query(listing+'where c.owner=$1 or m.account_id=$1 or x.recipient=$1 order by c.name',[id]);
+  const result=await db.query(listing+'where c.owner=$1 or m.account_id=$1 or x.recipient=$1 order by c.name,c.id limit $2 offset $3',[id,pageSize+1,offset]);
+  const rows=result.rows.slice(0,pageSize);
   for(const r of rows){
     const owner=r.owner===id;
     const active=r.status==='active';
@@ -83,20 +86,21 @@ async function listClasses(db:PoolClient,id:string){
       r.activities.push(a);
     }
   }
-  return {staff,classes:rows};
+  return {staff,classes:rows,nextOffset:result.rows.length>pageSize?offset+pageSize:null};
 }
 
 export function classroom(pool:Pool){
   const routes=Router();
-  routes.use('/classes',authenticate(pool));
-  routes.get('/classes',async(_,res)=>{
+  routes.use('/classes',authenticate(pool),accountLimit(60));
+  routes.get('/classes',async(req,res)=>{
     const id=res.locals.account.id;
-    res.json(await transaction(pool,db=>listClasses(db,id)));
+    res.json(await transaction(pool,db=>listClasses(db,req,id,pageOffset(req.query.offset))));
   });
   routes.post('/classes',async(req,res)=>{
     const id=res.locals.account.id;
     res.status(201).json(await transaction(pool,async db=>{
-      requireAccess(await teacher(db,id));
+      await reauthorize(db,req,id);
+      requireAccess(await teacher(db,id,true));
       const {rows:[c]}=await db.query('insert into jq_classes(owner,name,description,belts,image,code) values($1,$2,$3,$4,$5,$6) returning *',[id,...classFields(req.body),code()]);
       await audit(db,id,'Criou turma',c.id);
       return c;
@@ -107,6 +111,7 @@ export function classroom(pool:Pool){
     const id=res.locals.account.id;
     await transaction(pool,async db=>{
       const {rows:[c]}=await db.query('select * from jq_classes where code=$1 and not archived for update',[field(code)]);
+      await reauthorize(db,req,id);
       check(c&&c.owner!==id,'Convite inválido ou revogado.');
       const r=await db.query(`insert into jq_members(class_id,account_id,kind,status) values($1,$2,'student','requested')
         on conflict(class_id,account_id) do update set status='requested',kind='student' where jq_members.status='denied'`,[c.id,id]);
@@ -120,9 +125,10 @@ export function classroom(pool:Pool){
     const result=await transaction(pool,async db=>{
       // Lock first, then re-read membership so a just-revoked right cannot be reused.
       await db.query('select id from jq_classes where id=$1 for update',[c]);
+      await reauthorize(db,req,id,{lock:'update'});
       const {rows:[r]}=await db.query(listing+'where c.id=$2',[id,c]);
       requireAccess(r);
-      const owner=r.owner===id,active=r.status==='active',staff=await teacher(db,id);
+      const owner=r.owner===id,active=r.status==='active',staff=await teacher(db,id,true);
       const can=(i:number)=>requireAccess(staff&&(owner||active&&r.kind==='assistant'&&r.rights[i]));
       const b=object(req.body??{},['user','rights','stay','activity','data','accept','attempt','feedback','groups']);
       const recipient=r.recipient===id;
@@ -149,7 +155,7 @@ export function classroom(pool:Pool){
           break;
         case 'invite':case 'assistant':{
           can(action==='invite'?1:9);
-          if(action==='assistant')requireAccess(await teacher(db,target!));
+          if(action==='assistant')requireAccess(await teacher(db,target!,true));
           const change=await db.query(`insert into jq_members(class_id,account_id,kind,status) values($1,$2,$3,'invited')
             on conflict(class_id,account_id) do update set status='invited',kind=excluded.kind,rights=default where jq_members.status='denied'`,
             [c,target,action==='invite'?'student':'assistant']);
@@ -185,7 +191,7 @@ export function classroom(pool:Pool){
           }else await db.query('update jq_classes set archived=$2 where id=$1',[c,action==='archive']);
           break;
         case 'transfer':
-          requireAccess(owner&&staff&&await teacher(db,target!));
+          requireAccess(owner&&staff&&await teacher(db,target!,true));
           check(!(await db.query("select 1 from jq_members where class_id=$1 and account_id=$2 and kind='student' and status='active'",[c,target])).rowCount,'O destinatário é aluno desta turma.');
           await db.query('insert into jq_transfers values($1,$2,$3) on conflict(class_id) do update set recipient=$2,stay=$3',[c,target,b.stay===true]);
           break;

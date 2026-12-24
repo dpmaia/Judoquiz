@@ -1,7 +1,7 @@
 // @vitest-environment node
 import {expect, it, vi} from 'vitest';
 import type {Pool} from 'pg';
-import {branch, productionBranch, productionUrl} from './target';
+import {branch, productionBranch, productionUrl,renderClientIpHeader} from './target';
 
 const env = {
   NEON_PRODUCTION_BRANCH_ID: 'br-example-production-123',
@@ -31,6 +31,11 @@ it('rejeita role, protocolo, banco e host não autorizados', () => {
   }
 });
 
+it('exige o cabeçalho de cliente validado pela entrada pública do Render',()=>{
+  expect(renderClientIpHeader('cf-connecting-ip')).toBe('cf-connecting-ip');
+  for(const value of [undefined,'X-Forwarded-For','true','1'])expect(()=>renderClientIpHeader(value)).toThrow();
+});
+
 it('confere a identidade real da conexão e recusa privilégios elevados', async () => {
   const original = [...process.argv];
   process.argv.push('--neon-production');
@@ -39,14 +44,16 @@ it('confere a identidade real da conexão e recusa privilégios elevados', async
   try {
     const {verifyTarget} = await import('./target');
     const app = {branch: env.NEON_PRODUCTION_BRANCH_ID, db: 'judoquiz', usr: 'judoquiz_app', ns: 'public', ddl: false};
-    const connection = (identity: typeof app, privileged = false) => ({
-      query: vi.fn().mockResolvedValueOnce({rows: [identity]}).mockResolvedValueOnce({rows: [{privileged}]}),
+    const connection = (identity: typeof app, privileged = false,excessive=false) => ({
+      query: vi.fn().mockResolvedValueOnce({rows: [identity]}).mockResolvedValueOnce({rows: [{privileged}]})
+        .mockResolvedValueOnce({rows:[{excessive,can_admin:true,can_reserve_delivery:true,public_execute:false}]}),
     }) as unknown as Pool;
     await expect(verifyTarget(connection(app))).resolves.toBeUndefined();
     await expect(verifyTarget(connection({...app, usr: 'judoquiz_migrator', ddl: true}), true)).resolves.toBeUndefined();
     await expect(verifyTarget(connection({...app, branch}))).rejects.toThrow();
     await expect(verifyTarget(connection({...app, ddl: true}))).rejects.toThrow();
     await expect(verifyTarget(connection(app, true))).rejects.toThrow();
+    await expect(verifyTarget(connection(app,false,true))).rejects.toThrow();
   } finally {
     process.argv = original;
     vi.unstubAllEnvs();
