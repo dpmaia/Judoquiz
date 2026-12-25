@@ -1,16 +1,42 @@
-import {render, screen} from '@testing-library/react';
+import {StrictMode} from 'react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {beforeEach, expect, it, vi} from 'vitest';
-import {AccountListPage} from './AccountPages';
+import {AccountListPage, AccountPage} from './AccountPages';
 import type {Account} from './domain';
 
-const {api, useAccount} = vi.hoisted(() => ({api: vi.fn(), useAccount: vi.fn()}));
-vi.mock('./accountApi', () => ({accountsEnabled: true, api, useAccount}));
+const {api, useAccount, warmUpApi} = vi.hoisted(() => ({api: vi.fn(), useAccount: vi.fn(), warmUpApi: vi.fn()}));
+vi.mock('./accountApi', () => ({accountsEnabled: true, api, useAccount, warmUpApi}));
 const profile: Account = {id: '1', username: 'judoca', email: 'judoca@example.test', role: 'user', gradeId: 'branca', score: 0};
 
 beforeEach(() => {
   api.mockReset();
+  warmUpApi.mockReset();
   useAccount.mockReturnValue({account: profile, token: 'test-token', checking: false});
+});
+
+it.each([
+  ['/conta', 'Entrar', 'Entrando…', '/sessions'],
+  ['/conta?criar=1', 'Criar conta', 'Criando conta…', '/accounts'],
+])('antecipa a chamada e indica o envio em %s', async (path, label, busy, endpoint) => {
+  useAccount.mockReturnValue({account: null, checking: false});
+  warmUpApi.mockReturnValue(new Promise(() => {}));
+  api.mockRejectedValue(new Error('Falha ao enviar'));
+  render(<StrictMode><MemoryRouter initialEntries={[path]}><AccountPage/></MemoryRouter></StrictMode>);
+  expect(warmUpApi).toHaveBeenCalledTimes(1);
+  const button = screen.getByRole('button', {name: label}) as HTMLButtonElement;
+  fireEvent.submit(button.form!);
+  expect(api).toHaveBeenCalledWith(endpoint, null, 'POST', expect.any(Object));
+  expect(button.disabled).toBe(true);
+  expect(button.textContent).toBe(busy);
+  expect((await screen.findByRole('alert')).textContent).toBe('Falha ao enviar');
+  expect(button.disabled).toBe(false);
+  expect(button.textContent).toBe(label);
+});
+
+it('dispensa a chamada de inicialização ao abrir uma conta autenticada', () => {
+  render(<MemoryRouter initialEntries={['/conta?seguranca']}><AccountPage/></MemoryRouter>);
+  expect(warmUpApi).not.toHaveBeenCalled();
 });
 
 it('bloqueia a tela administrativa e evita a consulta para contas comuns', () => {

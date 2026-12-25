@@ -30,7 +30,10 @@ export function createApp(pool: Pool, frontendOrigin: string,deliver?:Delivery,p
     });
     next();
   });
-  app.get('/healthz', (_req, res) => res.set('Cache-Control', 'no-store').sendStatus(200));
+  app.get('/healthz', (_req, res) => res.set({
+    'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': frontendOrigin,
+  }).sendStatus(200));
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     res.vary('Origin');

@@ -56,6 +56,7 @@ it('aplica cabeçalhos de proteção e permite CORS somente à origem configurad
     const base='http://127.0.0.1:'+address.port;
     const health=await fetch(base+'/healthz');
     expect(health.status).toBe(200);
+    expect(health.headers.get('access-control-allow-origin')).toBe(origin);
     expect(health.headers.get('x-content-type-options')).toBe('nosniff');
     expect(health.headers.get('x-frame-options')).toBe('DENY');
     expect(health.headers.get('referrer-policy')).toBe('no-referrer');
