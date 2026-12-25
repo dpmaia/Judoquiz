@@ -6,6 +6,15 @@ const base = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
 export const accountsEnabled = Boolean(base);
 const sessionKey = 'judoquiz-session';
 
+export async function warmUpApi() {
+  if (!base) return;
+  try {
+    await fetch(base + '/healthz', {cache: 'no-store', redirect: 'error'});
+  } catch {
+    // O formulário pode ser enviado mesmo se a API ainda estiver iniciando.
+  }
+}
+
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }

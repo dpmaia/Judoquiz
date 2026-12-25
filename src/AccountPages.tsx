@@ -1,9 +1,9 @@
 import {confirmAction} from './confirmation';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import type {FormEvent} from 'react';
 import {Profile,StudyProfile,LoginArt,NewPasswordFields,type Row} from './Portal';
 import {Link, Navigate,useSearchParams,useNavigate} from 'react-router-dom';
-import {accountsEnabled, api, ApiError, useAccount} from './accountApi';
+import {accountsEnabled, api, ApiError, useAccount, warmUpApi} from './accountApi';
 import type {Account, GradedResult} from './domain';
 import {directoryPageSize} from './domain';
 import {virtualGrades} from './progression';
@@ -31,6 +31,14 @@ export function AccountPage() {
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const account = session.account;
+  const showAccessForm = accountsEnabled && !account && !session.checking && !session.error;
+  const warmedUp = useRef(false);
+  useEffect(() => {
+    if (showAccessForm && !warmedUp.current) {
+      warmedUp.current = true;
+      void warmUpApi();
+    }
+  }, [showAccessForm]);
 
   async function submit(event: FormEvent<HTMLFormElement>, action: (form: FormData) => Promise<void>) {
     event.preventDefault();
@@ -153,7 +161,9 @@ export function AccountPage() {
         {registering && <p id="password-hint" className="hint">Use pelo menos 12 caracteres na senha.</p>}
         {registering&&<label>Como vai usar o JudoQuiz?<select name="role"><option value="student">Quero estudar</option><option value="teacher">Quero estudar e solicitar acesso docente</option></select></label>}
         <div className="actions">
-          <button className="button" disabled={pending}>{registering ? 'Criar conta' : 'Entrar'}</button>
+          <button className="button" disabled={pending} aria-live="polite">
+            {registering ? (pending ? 'Criando conta…' : 'Criar conta') : (pending ? 'Entrando…' : 'Entrar')}
+          </button>
           {!registering&&<Link to="/recuperar">Esqueci minha senha</Link>}<button className="button secondary" type="button" disabled={pending} onClick={() => {
             setRegistering(!registering);
             setError('');
